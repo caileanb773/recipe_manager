@@ -1,0 +1,45 @@
+## PrepLedger Changelog
+
+### v0.1.3
+
+- implemented temporary offline mode (for tech showcase demo)
+- added handling for CRUD functions while in offline mode
+- added confirmation dialog while navigating away from recipe w/ unsaved changes
+- added batch file for creating installer
+- added CHANGELOG.md
+
+### v0.1.2
+
+- added search function
+- basic styling, L&F of application finished
+- confirmation dialogs for destructive actions
+- changed ingredient layout in recipeview
+- added usersession to keep track of user while logged in
+- login, register screens & routing for those screens
+- sessionhandler & authservice for backend communication
+- backend communication for all needed HTTP methods
+- added logout to settings page
+- auto-backup
+- dark theme
+- small bugfixes
+- code cleanup
+- general javadoc
+
+### v0.1.1
+
+- added ingredient scaling
+- small bugfixes
+
+### v0.1.0
+
+- basic application functionality (add, edit, delete, view recipes)
+- import & export
+- basic layout of application
+- removed all legacy code from codebase
+- added logging
+- project structure follows maven guidelines
+
+### v0.0.0
+
+- macromise-era legacy code
+- added README.md
