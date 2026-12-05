@@ -258,6 +258,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		
 		// Initialize
 		controller.setSettingsFieldsFromConfig();
+		controller.resetUnsavedChanges();
 		controller.setVersionLabel();
 		controller.setSessionHandler(sessionHandler);
 		

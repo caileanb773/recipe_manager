@@ -11,6 +11,7 @@ import ca.prepledger.config.RecipeDisplayType;
 import ca.prepledger.config.Theme;
 import ca.prepledger.session.SessionHandler;
 import ca.prepledger.util.PrepLedgerDialog;
+import ca.prepledger.util.PrepLedgerDialog.Choice;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -40,8 +41,15 @@ public class SettingsController implements Configurable {
 	
 	private SessionHandler sessionHandler;
 	private AppConfig appConfig;
+	private boolean hasUnsavedChanges = false;
 	private static final Logger logger = LoggerFactory.getLogger(SettingsController.class);
 
+	@FXML
+	private void initialize() {
+		setLanguageComboBoxItems();
+		setViewStyleComboBoxItems();
+		initializeChangeListeners();
+	}
 
 	/**
 	 * Translates the current status of fields in the injected AppConfig to their
@@ -49,8 +57,6 @@ public class SettingsController implements Configurable {
 	 * 
 	 * This ensures the user is viewing an accurate representation of what exists
 	 * in AppConfig.
-	 * 
-	 * @since v0.1.0
 	 */
 	public void setSettingsFieldsFromConfig() {
 		languageComboBox.setValue(capitalize(appConfig.getLanguage().toString()));
@@ -65,6 +71,16 @@ public class SettingsController implements Configurable {
 
 		toolTipsCheckbox.setSelected(appConfig.areTooltipsOn() ? true : false);
 		autoBackupCheckbox.setSelected(appConfig.isAutoBackupOn() ? true : false);
+	}
+	
+	private void initializeChangeListeners() {
+		languageComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+			hasUnsavedChanges = true;
+		});
+		
+		recipeViewComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+			hasUnsavedChanges = true;
+		});
 	}
 
 	private String capitalize(String str) {
@@ -103,12 +119,6 @@ public class SettingsController implements Configurable {
 	}
 
 	@FXML
-	private void initialize() {
-		setLanguageComboBoxItems();
-		setViewStyleComboBoxItems();
-	}
-
-	@FXML
 	private void onLanguageSelected() {
 		PrepLedgerDialog.showUnimplementedFeatureDialog();
 	}
@@ -120,27 +130,27 @@ public class SettingsController implements Configurable {
 
 	@FXML
 	private void onDarkRadioButtonClicked() {
+		hasUnsavedChanges = true;
 		deselectLightThemeRadioButton();
 	}
 
 	@FXML
 	private void onLightRadioButtonClicked() {
+		hasUnsavedChanges = true;
 		deselectDarkThemeRadioButton();
 	}
 
 	@FXML
 	private void onTooltipsCheckboxClicked() {
-
+		hasUnsavedChanges = true;
 	}
 	
 	/**
 	 * Click handler for auto-backup feature.
-	 * 
-	 * @since v0.1.2
 	 */
 	@FXML
 	private void onAutoBackupCheckboxClicked() {
-		
+		hasUnsavedChanges = true;
 	}
 	
 	@FXML
@@ -150,7 +160,21 @@ public class SettingsController implements Configurable {
 	
 	@FXML
 	private void onLogoutBtnClicked() {
-		logout();
+		if (hasUnsavedChanges) {
+			Choice choice = PrepLedgerDialog.showGenericConfirmationDialog(
+					"Are you sure? You have unsaved changes.", "Confirm");
+			
+			if (choice == Choice.CONFIRM) {
+				logout();
+			}
+		} else {
+			PrepLedgerDialog.Choice choice = PrepLedgerDialog.confirmLogout();
+			
+			if (choice.equals(PrepLedgerDialog.Choice.CANCEL)) {
+				return;
+			}
+			logout();			
+		}
 	}
 
 	@FXML
@@ -172,13 +196,7 @@ public class SettingsController implements Configurable {
 		saveSettings();
 	}
 	
-	private void logout() {
-		PrepLedgerDialog.Choice choice = PrepLedgerDialog.confirmLogout();
-		
-		if (choice.equals(PrepLedgerDialog.Choice.CANCEL)) {
-			return;
-		}
-		
+	private void logout() {		
 		// Log out
 		sessionHandler.onLogout();
 	}
@@ -186,8 +204,6 @@ public class SettingsController implements Configurable {
 	/**
 	 * Retrieve values from JavaFX components and set those values in the injected
 	 * config.
-	 * 
-	 * @since v0.1.0
 	 */
 	public void saveSettings() {
 		AppLanguage language = AppLanguage.valueOf(
@@ -205,6 +221,13 @@ public class SettingsController implements Configurable {
 		appConfig.setAutoBackupOn(isAutoBackupOn);
 		
 		savedConfirmation.setText("Saved!");
+	}
+	
+	/**
+	 * Called when fxml
+	 */
+	public void resetUnsavedChanges() {
+		hasUnsavedChanges = false;
 	}
 	
 	public void setVersionLabel() {
