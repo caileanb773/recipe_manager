@@ -38,11 +38,8 @@ import javafx.scene.layout.BorderPane;
 public class AppShellController implements NavigationHandler, Configurable, RecipeChangeListener {
 
 	@FXML private BorderPane appShell;
-	
+
 	private ContextArea currentContextArea;
-	private RecipeService recipeService;
-	private RecipeListController recipeListController;
-	private SidebarController sidebarController;
 	private Parent recipeList;
 	private AppConfig appConfig;
 	private boolean isRecipeListCached;
@@ -52,6 +49,12 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	private ConnectionManager connectionManager;
 	private static final Logger logger = LoggerFactory.getLogger(AppShellController.class);
 
+	// managed controllers
+	private RecipeService recipeService;
+	private RecipeListController recipeListController;
+	private SidebarController sidebarController;
+	private NewRecipeController newRecipeController;
+	private SettingsController settingsController;
 
 	@FXML
 	private void initialize() {
@@ -59,7 +62,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		shouldRefreshRecipes = true;
 		currentContextArea = ContextArea.RECIPES;
 	}
-	
+
 	/**
 	 * Initialize recipe service and its dependencies. This has to be deferred
 	 * until after initialize() since at that point in the call stack, we have
@@ -74,7 +77,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 				new RecipeAPIService());
 		recipeService.registerRecipeChangeListener(this);
 	}
-	
+
 	public void populateInitialWindow() {
 		loadSidebar();
 		loadDefaultContextArea();
@@ -111,22 +114,48 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 			logger.error("loadDefaultContextArea(): IOException caught during showRecipes(): {}", e);
 		}
 	}
-	
+
 	public void initializeThemeDependencies() {
 		appConfig.setThemeChangeListener(this::applyTheme);
-		//applyTheme(appConfig.getTheme());
 	}
-	
+
+	/**
+	 * Method that fires when buttons on the sidebar are clicked. The AppShell 
+	 * needs to know when this happens so it can change the FXML displayed in
+	 * its `Center` BorderPane area.
+	 */
 	@Override
 	public void navigateTo(ContextArea contextArea) throws IOException {
+		
+		// early return
 		if (currentContextArea == contextArea) {
 			return;
 		}
-		
+
+		// check if the current view cares about unsaved changes
+		if (currentContextArea == ContextArea.ADD_RECIPE) {
+			if (newRecipeController != null) {
+				if (!newRecipeController.canNavigateAway()) {
+					return;
+				}
+			} else {
+				logger.warn("navigateTo(): newRecipeController == null.");
+			}
+		} else if (currentContextArea == ContextArea.SETTINGS) {
+			if (settingsController != null) {
+				if (!settingsController.canNavigateAway()) {
+					return;
+				}
+			} else {
+				logger.warn("navigateTo(): newRecipeController == null.");
+			}
+		}
+
 		if (recipeListController != null && currentContextArea == ContextArea.RECIPES) {
 			recipeListController.resetSearchFilter();
 		}
 
+		// update the ref to the current context area
 		currentContextArea = contextArea;
 
 		switch (contextArea) {
@@ -153,23 +182,23 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		case ADD_RECIPE:
 			showAddRecipe();
 			break;
-			
+
 		case COSTING:
 			showCosting();
 			break;
-			
+
 		case EDIT_RECIPE:
 			logger.error("navigateTo(): Tried to navigate to EDIT_RECIPE without an associated Recipe object.");
 			break;
-			
+
 		case VIEW_RECIPE:
 			logger.error("navigateTo(): Tried to navigate to VIEW_RECIPE without an associated Recipe object.");
 			break;
-			
+
 		default:
 			break;			
-		}
-		
+		}		
+
 		if (sidebarController != null) {
 			sidebarController.setActiveButtonStyling(contextArea.toString().toLowerCase());			
 		}
@@ -180,11 +209,11 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		if (currentContextArea == contextArea) {
 			return;
 		}
-		
+
 		if (currentContextArea == ContextArea.RECIPES) {
 			recipeListController.resetSearchFilter();
 		}
-		
+
 		currentContextArea = contextArea;
 
 		switch (contextArea) {
@@ -201,7 +230,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 			logger.error("navigateTo(Recipe recipe): Tried to navigate to a page with a recipe that doesn't require a recipe object.");
 			break;
 		}
-		
+
 		if (sidebarController != null) {
 			sidebarController.setActiveButtonStyling(contextArea.toString().toLowerCase());			
 		}
@@ -215,7 +244,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 			FXMLLoader loader = new FXMLLoader(
 					getClass().getResource("/fxml/recipes/RecipeList.fxml")
 					);
-			
+
 			recipeList = loader.load();
 			recipeListController = loader.getController();
 			recipeListController.setNavigationHandler(this);
@@ -224,11 +253,11 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 			recipeListController.initializeSearchField();
 			recipeListController.setRecipeService(recipeService);
 			recipeListController.setSession(currentSession);			
-//			recipeListController.setRecipeApiService(recipeService.getRecipeApiService());
-			
+			//			recipeListController.setRecipeApiService(recipeService.getRecipeApiService());
+
 			isRecipeListCached = true;
 		}
-		
+
 		appShell.setCenter(recipeList);
 		IconManager.applyThemeToTree(recipeList, appConfig.getTheme(), null);
 
@@ -249,19 +278,21 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	private void showSettings() throws IOException {
 		FXMLLoader loader = new FXMLLoader(
 				getClass().getResource("/fxml/settings/Settings.fxml"));
-		
+
 		Parent settings = loader.load();
 		SettingsController controller = loader.getController();
 		
+		settingsController = controller;
+
 		// Inject dependency to appconfig
 		controller.setAppConfig(appConfig);
-		
+
 		// Initialize
 		controller.setSettingsFieldsFromConfig();
 		controller.resetUnsavedChanges();
 		controller.setVersionLabel();
 		controller.setSessionHandler(sessionHandler);
-		
+
 		appShell.setCenter(settings);
 		IconManager.applyThemeToTree(settings, appConfig.getTheme(), null);
 	}
@@ -277,7 +308,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		// Dependency injections
 		controller.setRecipeService(recipeService);
 		controller.setUserSession(currentSession);
-		
+
 		appShell.setCenter(importExport);
 		IconManager.applyThemeToTree(importExport, appConfig.getTheme(), null);
 	}
@@ -307,6 +338,8 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 
 		// Register this class as the RecipeList's navigation handler
 		NewRecipeController controller = loader.getController();
+
+		newRecipeController = controller;
 
 		// inject dependencies
 		injectNewRecipeControllerDependencies(controller);
@@ -340,7 +373,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		appShell.setCenter(addRecipe);
 		IconManager.applyThemeToTree(addRecipe, appConfig.getTheme(), null);
 	}
-	
+
 	private void injectNewRecipeControllerDependencies(NewRecipeController controller) {
 		controller.initializeChangeListeners();
 		controller.setNavigationHandler(this);
@@ -348,7 +381,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		controller.setAppConfig(appConfig);
 		controller.setCurrentSession(currentSession);
 	}
-	
+
 	private void showViewRecipe(Recipe recipe) throws IOException {
 		FXMLLoader loader = new FXMLLoader(
 				getClass().getResource("/fxml/recipes/RecipeView.fxml"));
@@ -365,7 +398,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		appShell.setCenter(viewRecipe);
 		IconManager.applyThemeToTree(viewRecipe, appConfig.getTheme(), null);
 	}
-		
+
 	/** 
 	 * This method is called from within the RecipeView.fxml context, when the
 	 * user clicks "Remove Recipe" and confirms their choice. The recipe is
@@ -378,11 +411,11 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	 */
 	public void removeRecipeFromRecipeViewContext(Recipe recipe) throws IOException {
 		Task<Void> task = new Task<>() {
-		    @Override
-		    protected Void call() throws Exception {
-		        recipeService.removeRecipe(currentSession, recipe);
-		        return null;
-		    }
+			@Override
+			protected Void call() throws Exception {
+				recipeService.removeRecipe(currentSession, recipe);
+				return null;
+			}
 		};
 
 		task.setOnSucceeded(event -> {
@@ -395,12 +428,12 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		});
 
 		task.setOnFailed(event -> {
-		    logger.error("Failed to delete recipe from backend.",
-		            task.getException());
+			logger.error("Failed to delete recipe from backend.",
+					task.getException());
 
-		    PrepLedgerDialog.showRecipeBackendActionFailedDialog(
-		            task.getException().getMessage(),
-		            "delete");
+			PrepLedgerDialog.showRecipeBackendActionFailedDialog(
+					task.getException().getMessage(),
+					"delete");
 		});
 
 		Thread thread = new Thread(task, "recipe-delete");
@@ -412,88 +445,88 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	public void onRecipesChanged() {
 		shouldRefreshRecipes = true;
 	}
-	
+
 	public void applyTheme(Theme theme) {
-	    String stylesheet = switch (theme) {
-	        case LIGHT -> "/css/theme.css";
-	        case DARK -> "/css/theme-midnight.css";
-	    };
-	    
-	    logger.info("Switching theme to: {}", theme);
+		String stylesheet = switch (theme) {
+		case LIGHT -> "/css/theme.css";
+		case DARK -> "/css/theme-midnight.css";
+		};
 
-	    var scene = appShell.getScene();
+		logger.info("Switching theme to: {}", theme);
 
-	    if (scene == null) {
-	        return;
-	    }
+		var scene = appShell.getScene();
 
-	    scene.getStylesheets().removeIf(s ->
-	        s.contains("/css/theme.css") ||
-	        s.contains("/css/theme-midnight.css")
-	    );
+		if (scene == null) {
+			return;
+		}
 
-	    var resource = getClass().getResource(stylesheet);
+		scene.getStylesheets().removeIf(s ->
+		s.contains("/css/theme.css") ||
+		s.contains("/css/theme-midnight.css")
+				);
 
-	    if (resource == null) {
-	        throw new IllegalStateException(
-	            "Theme stylesheet not found: " + stylesheet
-	        );
-	    }
+		var resource = getClass().getResource(stylesheet);
 
-	    scene.getStylesheets().add(resource.toExternalForm());
+		if (resource == null) {
+			throw new IllegalStateException(
+					"Theme stylesheet not found: " + stylesheet
+					);
+		}
 
-	    appShell.applyCss();
-	    appShell.requestLayout();
-	    IconManager.applyThemeToTree(appShell, theme, appShell.getLeft());
+		scene.getStylesheets().add(resource.toExternalForm());
+
+		appShell.applyCss();
+		appShell.requestLayout();
+		IconManager.applyThemeToTree(appShell, theme, appShell.getLeft());
 	}
-	
+
 	public ContextArea getCurrentContextArea() {
 		return this.currentContextArea;
 	}	
-	
+
 	@Override
 	public void setAppConfig(AppConfig appConfig) {
 		this.appConfig = appConfig;
 	}
 
 	public void setCurrentSession(UserSession currentSession) {
-	    this.currentSession = currentSession;
-	    getRecipesAsync();
+		this.currentSession = currentSession;
+		getRecipesAsync();
 	}
-	
+
 	private void getRecipesAsync() {
 		if (currentSession != null) {
-		    Task<List<Recipe>> task = new Task<>() {
-		        @Override
-		        protected List<Recipe> call() throws Exception {
-		            return recipeService.getAllRecipes(currentSession);
-		        }
-		    };
+			Task<List<Recipe>> task = new Task<>() {
+				@Override
+				protected List<Recipe> call() throws Exception {
+					return recipeService.getAllRecipes(currentSession);
+				}
+			};
 
-		    // XXX this currently queries the backend for recipes twice.
-		    task.setOnSucceeded(event -> {
-		        recipeService.addRecipes(task.getValue());
-		        recipeListController.refreshDisplayedRecipes();
-		        shouldRefreshRecipes = false;
-		    });
+			// XXX this currently queries the backend for recipes twice.
+			task.setOnSucceeded(event -> {
+				recipeService.addRecipes(task.getValue());
+				recipeListController.refreshDisplayedRecipes();
+				shouldRefreshRecipes = false;
+			});
 
-		    task.setOnFailed(event -> {
-		        logger.error("Failed to fetch recipes from backend.",
-		                task.getException());
-		        PrepLedgerDialog.showRecipeBackendActionFailedDialog(
-		        		task.getException().getMessage(), "fetch");
-		    });
+			task.setOnFailed(event -> {
+				logger.error("Failed to fetch recipes from backend.",
+						task.getException());
+				PrepLedgerDialog.showRecipeBackendActionFailedDialog(
+						task.getException().getMessage(), "fetch");
+			});
 
-		    Thread thread = new Thread(task, "recipe-fetch");
-		    thread.setDaemon(true);
-		    thread.start();
+			Thread thread = new Thread(task, "recipe-fetch");
+			thread.setDaemon(true);
+			thread.start();
 		}
 	}
-	
+
 	public void setSessionHandler(SessionHandler sessionHandler) {
 		this.sessionHandler = sessionHandler;
 	}
-	
+
 	/**
 	 * DI setter for ConnectionManager.
 	 * 
@@ -502,10 +535,10 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	public void setConnectionManager(ConnectionManager connectionManager) {
 		this.connectionManager = connectionManager;
 	}
-	
+
 	public void setConnectionStatus(
-	        ObjectProperty<ConnectionStatus> status) {
-	    this.connectionManager.connectionStatusProperty().set(status.get());
+			ObjectProperty<ConnectionStatus> status) {
+		this.connectionManager.connectionStatusProperty().set(status.get());
 	}
-		
+
 }

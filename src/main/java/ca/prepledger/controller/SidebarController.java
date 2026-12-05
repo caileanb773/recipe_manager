@@ -162,8 +162,6 @@ public class SidebarController implements Navigable {
 	/**
 	 * Sets the connection status as an observable element. When the connection
 	 * status changes, updateConnectionStatus() is called.
-	 * 
-	 * @since v0.1.2
 	 */
 	public void setConnectionManager(ConnectionManager connectionManager) {
 		this.connectionManager = connectionManager;
@@ -179,8 +177,6 @@ public class SidebarController implements Navigable {
 	/**
 	 * Helper method for setNavigationHandler. Changes the label text and connection
 	 * status icon so the user can see the connection status of the application.
-	 * 
-	 * @since v0.1.2
 	 */
 	private void updateConnectionStatus(ConnectionStatus status) {
 		switch (status) {

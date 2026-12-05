@@ -14,6 +14,7 @@ import ca.prepledger.model.Recipe;
 import ca.prepledger.navigation.ContextArea;
 import ca.prepledger.navigation.Navigable;
 import ca.prepledger.navigation.NavigationHandler;
+import ca.prepledger.navigation.UnsavedChangesHandler;
 import ca.prepledger.service.RecipeService;
 import ca.prepledger.session.UserSession;
 import ca.prepledger.util.IconManager;
@@ -38,7 +39,7 @@ import javafx.scene.layout.VBox;
  * @author Cailean Bernard
  * @since v0.1.0
  */
-public class NewRecipeController implements Navigable, Configurable {
+public class NewRecipeController implements Navigable, Configurable, UnsavedChangesHandler {
 
 	@FXML private Button cancelButton;
 	@FXML private Button saveRecipeButton;
@@ -450,13 +451,16 @@ public class NewRecipeController implements Navigable, Configurable {
 
 		return newRecipe;
 	}
-
-
 	
 	public void setRecipeTooltips() {
 		recipeTitleField.setPromptText("e.g. Massaman Curry");
 		recipeTagsField.setPromptText("e.g. Sauce, Pastry, Seafood");
 		instructionsTextArea.setPromptText("Add step-by-step instructions...");
+	}
+
+	@Override
+	public boolean canNavigateAway() {
+		return canNavigateAwayAfterConfirmingUnsavedChanges();
 	}
 
 	@Override
@@ -476,5 +480,6 @@ public class NewRecipeController implements Navigable, Configurable {
 	public void setCurrentSession(UserSession currentSession) {
 		this.currentSession = currentSession;
 	}
+
 
 }

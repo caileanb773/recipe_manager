@@ -2,9 +2,10 @@
 
 ### v0.1.3
 
-- implemented temporary offline mode (for tech showcase demo)
+- implemented very rough offline mode (for tech showcase demo)
 - added handling for CRUD functions while in offline mode
 - added confirmation dialog while navigating away from recipe w/ unsaved changes
+- added confirmation dialog when navigating away from settings page while unsaved settings exist
 - added batch file for creating installer
 - added CHANGELOG.md
 

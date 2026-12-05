@@ -9,6 +9,7 @@ import ca.prepledger.config.AppLanguage;
 import ca.prepledger.config.Configurable;
 import ca.prepledger.config.RecipeDisplayType;
 import ca.prepledger.config.Theme;
+import ca.prepledger.navigation.UnsavedChangesHandler;
 import ca.prepledger.session.SessionHandler;
 import ca.prepledger.util.PrepLedgerDialog;
 import ca.prepledger.util.PrepLedgerDialog.Choice;
@@ -26,7 +27,7 @@ import javafx.scene.control.RadioButton;
  * @author Cailean Bernard
  * @since v0.1.0
  */
-public class SettingsController implements Configurable {
+public class SettingsController implements Configurable, UnsavedChangesHandler {
 
 	@FXML private ComboBox<String> languageComboBox;
 	@FXML private ComboBox<String> recipeViewComboBox;
@@ -158,21 +159,34 @@ public class SettingsController implements Configurable {
 		PrepLedgerDialog.showAutoBackupHelpDialog();
 	}
 	
-	@FXML
-	private void onLogoutBtnClicked() {
+	/**
+	 * Checks for unsaved changes, prompts the user to confirm the navigation, 
+	 * and either cancels the navigation or proceeds.
+	 * 
+	 * @return True to navigate away, false to stay in this view.
+	 */
+	@Override
+	public boolean canNavigateAway() {
 		if (hasUnsavedChanges) {
 			Choice choice = PrepLedgerDialog.showGenericConfirmationDialog(
 					"Are you sure? You have unsaved changes.", "Confirm");
 			
 			if (choice == Choice.CONFIRM) {
-				logout();
+				return true;
+			} else {
+				return false;
 			}
 		} else {
-			PrepLedgerDialog.Choice choice = PrepLedgerDialog.confirmLogout();
-			
-			if (choice.equals(PrepLedgerDialog.Choice.CANCEL)) {
-				return;
-			}
+			return true;
+		}
+	}
+	
+	/**
+	 * Checks for unsaved changes before allowing the user to logout.
+	 */
+	@FXML
+	private void onLogoutBtnClicked() {
+		if (canNavigateAway()) {
 			logout();			
 		}
 	}
@@ -224,7 +238,8 @@ public class SettingsController implements Configurable {
 	}
 	
 	/**
-	 * Called when fxml
+	 * Called when controller is initialized; ensures controller is loaded in a 
+	 * 'blank' state and won't try to remember changes made previously.
 	 */
 	public void resetUnsavedChanges() {
 		hasUnsavedChanges = false;
