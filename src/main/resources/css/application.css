@@ -7,6 +7,47 @@
 .root {
     -fx-font-family: "Inter";
     -fx-font-size: 18px;
+
+    -pl-background: #eeeeee;
+    -pl-background-offset: #FEFEFE;
+    -pl-control-background: #F0F2F3;
+    -pl-text: #000000;
+    -pl-text-heading: #26343D;
+    -pl-text-muted: #687984;
+
+    -pl-primary: #2E9B90;
+    -pl-primary-hover: #37AA9E;
+    -pl-primary-pressed: #25877E;
+    -pl-primary-hover-dark: #24786F;
+    -pl-link-hover: #226e67;
+    -pl-password-reveal-hover: #c022a6;
+
+    -pl-sidebar-background: #1C252E;
+    -pl-text-on-dark: #F2F4F3;
+    -pl-text-on-dark-heading: #E6E9EB;
+    -pl-text-muted-on-dark: #B8C0C5;
+    -pl-nav-hover: #26343D;
+
+    -pl-border-strong: #93ACBB;
+    -pl-border-muted: #C3C3C3;
+    -pl-control-border: #6B7780;
+    -pl-card-border: #E2E5E8;
+    -pl-card-border-hover: #C9CEd4;
+    -pl-neutral-hover: #BBBBBB;
+    -pl-neutral-drag-over: #bcbcbc;
+
+    -pl-danger: #E03B29;
+    -pl-danger-hover: #AE2F21;
+    -pl-focus: #4A90E2;
+    -pl-primary-focus: #255b99;
+    -pl-info-background: #E6F4FB;
+
+    -pl-scrollbar-thumb: #247c74;
+    -pl-scrollbar-thumb-hover: #1a5d57;
+    
+    -pl-transparent: transparent;
+    -pl-shadow: rgba(0, 0, 0, 0.08);
+    -pl-shadow-hover: rgba(0, 0, 0, 0.14);
 }
 
 /* Get rid of default thin border on scrollpane */
