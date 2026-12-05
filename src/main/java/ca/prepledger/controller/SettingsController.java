@@ -235,6 +235,9 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 		appConfig.setAutoBackupOn(isAutoBackupOn);
 		
 		savedConfirmation.setText("Saved!");
+		
+		// reset flag
+		hasUnsavedChanges = false;
 	}
 	
 	/**
