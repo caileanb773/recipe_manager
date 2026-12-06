@@ -39,12 +39,17 @@ public class LoginController implements Navigable, Configurable {
 
 	@FXML private CustomTextField emailAddress;
 	@FXML private CustomPasswordField password;
+	@FXML private CustomTextField revealedPassword;
 	@FXML private CheckBox rememberMe;
+	@FXML private CheckBox revealPassword;
 	@FXML private Button forgotPassword;
 	@FXML private Button signIn;
 	@FXML private Button startInOfflineMode;
 	@FXML private Button createAccount;
-
+	@FXML private ImageView emailIcon;
+	@FXML private ImageView passwordIcon;
+	@FXML private ImageView revealedPasswordIcon;
+	
 	private AuthService auth;
 	private NavigationHandler navigationHandler;
 	private SessionHandler sessionHandler;
@@ -58,23 +63,27 @@ public class LoginController implements Navigable, Configurable {
 	}
 
 	public void initializeTextFieldIcons() {
-		ImageView emailIcon = new ImageView(
+		emailIcon = new ImageView(
 				new Image(getClass().getResourceAsStream(
 						"/img/icon/scaled/other/email.png")));
-		ImageView passwordIcon = new ImageView(
+		passwordIcon = new ImageView(
 				new Image(getClass().getResourceAsStream(
 						"/img/icon/scaled/other/password.png")));
-
+		revealedPasswordIcon = new ImageView(
+				new Image(getClass().getResourceAsStream(
+						"/img/icon/scaled/other/visible.png")));
+		
 		emailAddress.setLeft(emailIcon);
 		password.setLeft(passwordIcon);
+		revealedPassword.setLeft(revealedPasswordIcon);
+		
+		password.textProperty().bindBidirectional(revealedPassword.textProperty());
 	}
 	
 	/**
 	 * If appconfig was last saved with rememberme = true, then set the value of
 	 * the email field to whatever the saved email is that was loaded from the 
 	 * config file.
-	 * 
-	 * @since v0.1.2
 	 */
 	public void setRememberedEmail() {
 		if (appConfig.isRememberingMe()) {
@@ -85,6 +94,26 @@ public class LoginController implements Navigable, Configurable {
 				rememberMe.setSelected(true);
 			}
 		}
+	}
+	
+	/**
+	 * Sets the password to be either hidden or not hidden.
+	 */
+	@FXML
+	public void onRevealPasswordChecked() {
+		setPasswordHidden(!revealPassword.isSelected());
+	}
+	
+	/**
+	 * Handles the "Reveal Password" logic & is controlled by the revealPassword 
+	 * checkbox. Sets the unneeded password field to be not visible & not managed, 
+	 * and sets the needed password field to be visible and managed.
+	 */
+	public void setPasswordHidden(boolean isHidden) {		
+		password.setVisible(isHidden);
+		password.setManaged(isHidden);
+		revealedPassword.setVisible(!isHidden);
+		revealedPassword.setManaged(!isHidden);
 	}
 
 	@FXML

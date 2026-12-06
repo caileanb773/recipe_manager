@@ -71,16 +71,26 @@
                   <Insets left="30.0" right="30.0" />
                </VBox.margin>
             </CustomPasswordField>
+            <CustomTextField fx:id="revealedPassword" layoutX="56.0" layoutY="114.0" promptText="Password">
+               <VBox.margin>
+                  <Insets left="30.0" right="30.0" />
+               </VBox.margin>
+            </CustomTextField>
             <HBox alignment="CENTER_LEFT">
                <VBox.margin>
                   <Insets left="30.0" />
                </VBox.margin>
                <children>
                   <CheckBox fx:id="rememberMe" mnemonicParsing="false" text="Remember me" />
+                  <CheckBox fx:id="revealPassword" layoutX="10.0" layoutY="19.0" mnemonicParsing="false" onAction="#onRevealPasswordChecked" text="Reveal password">
+                     <HBox.margin>
+                        <Insets left="15.0" />
+                     </HBox.margin>
+                  </CheckBox>
                   <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="forgotPassword" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#onForgotPasswordBtnClicked" styleClass="link-style-button" text="Forgot your password?">
                      <HBox.margin>
-                        <Insets right="30.0" />
+                        <Insets right="20.0" />
                      </HBox.margin>
                   </Button>
                </children>

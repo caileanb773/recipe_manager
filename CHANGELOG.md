@@ -9,6 +9,7 @@
 - added confirmation dialog while navigating away from recipe w/ unsaved changes
 - added confirmation dialog when navigating away from settings page while unsaved settings exist
 - added batch file for creating installer
+- added "reveal password" option to login screen
 - added CHANGELOG.md
 
 ### Changes
