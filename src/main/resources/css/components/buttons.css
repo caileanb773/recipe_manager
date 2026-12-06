@@ -55,7 +55,11 @@
 }
 
 .secondary-button:focus {
-    -fx-border-color: -pl-focus;
+    -fx-border-color: -pl-primary-focus;
+}
+
+.secondary-button:focus-visible {
+    -fx-border-color: -pl-primary-focus;
 }
 
 .toggle-button {
@@ -70,7 +74,10 @@
 
 .toggle-button.active {
     -fx-background-color:-pl-primary;
-    -fx-border-color: transparent;
+}
+
+.toggle-button:focus-visible {
+    -fx-border-color: -pl-primary-focus;
 }
 
 .icon-button {
@@ -93,6 +100,10 @@
 /* This is also defined as toggle-button hover. */
 .icon-only-button:hover {
     -fx-background-color: -pl-neutral-hover;
+}
+
+.icon-only-button:focus-visible {
+    -fx-border-color: -pl-primary-focus;
 }
 
 .page-navigation-button {
