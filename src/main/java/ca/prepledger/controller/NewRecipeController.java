@@ -204,6 +204,10 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 
 		// Construct Recipe object
 		Recipe newRecipe = constructRecipeFromRemainingFields(ingredients);
+		
+		/* Disable the "Save Recipe" button while the save Task is running; the
+		 * button will be re-enabled whether the Task succeeded or not. */
+		saveRecipeButton.setDisable(true);
 
 		// propogate recipe to recipeservice
 		if (editMode) {
@@ -220,10 +224,13 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 			};
 
 			task.setOnSucceeded(event -> {
+				saveRecipeButton.setDisable(false);
+				userHasUnsavedChanges = false;
 				goBackToRecipesList();
 			});
 
 			task.setOnFailed(event -> {
+				saveRecipeButton.setDisable(false);
 				logger.error("Failed to update recipe on backend: {}", task.getException());
 				PrepLedgerDialog.showRecipeBackendActionFailedDialog(
 						task.getException().getMessage(),
@@ -244,10 +251,13 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 			};
 
 			task.setOnSucceeded(e -> {
+				saveRecipeButton.setDisable(false);
+				userHasUnsavedChanges = false;
 				goBackToRecipesList();
 			});
 
 			task.setOnFailed(e -> {
+				saveRecipeButton.setDisable(false);
 				logger.error("Failed to create recipe on backend: {}", task.getException());
 				PrepLedgerDialog.showRecipeBackendActionFailedDialog(
 						task.getException().getMessage(),
@@ -259,7 +269,6 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 			thread.start();
 			return;
 		}
-
 	}
 
 	@FXML

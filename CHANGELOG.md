@@ -2,12 +2,23 @@
 
 ### v0.1.3
 
+#### Features
+
 - implemented very rough offline mode (for tech showcase demo)
 - added handling for CRUD functions while in offline mode
 - added confirmation dialog while navigating away from recipe w/ unsaved changes
 - added confirmation dialog when navigating away from settings page while unsaved settings exist
 - added batch file for creating installer
 - added CHANGELOG.md
+
+### Changes
+
+- changed "Save Recipe" button behavior: after it is clicked, it is disabled until the "Save" task is finished so user cannot attempt to save multiple times
+
+#### Bugfixes
+
+- fixed mass of css-related warnings on initial startup
+- added missing flag reset for unsaved changes on settings save btn click
 
 ### v0.1.2
 
