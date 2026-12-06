@@ -117,7 +117,7 @@ public class Main extends Application implements SessionHandler, NavigationHandl
 		if (appCfg.isAutoBackupOn()) {
 			List<Recipe> recipes = RecipeService.getInMemoryRecipeList();
 
-			if (recipes.size() > 0) {
+			if (recipes != null && recipes.size() > 0) {
 				AutoBackupService.createBackup(recipes);				
 			}
 		}
@@ -168,6 +168,7 @@ public class Main extends Application implements SessionHandler, NavigationHandl
 		controller.initializeTextFieldIcons();
 		controller.setAppConfig(appCfg);
 		controller.setRememberedEmail();
+		controller.setPasswordHidden(true);
 
 		Scene scene = new Scene(root, 800, 600);
 		scene.getStylesheets().add(
