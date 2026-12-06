@@ -21,6 +21,10 @@
     -fx-border-color: -pl-primary;
 }
 
+.check-box:focus-visible .box {
+    -fx-border-color: -pl-primary-focus;
+}
+
 .check-box:selected .mark {
     -fx-background-color: -pl-background-offset;
 }

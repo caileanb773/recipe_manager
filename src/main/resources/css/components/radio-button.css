@@ -24,3 +24,7 @@
 .radio-button:selected .dot {
     -fx-background-color: -pl-background-offset;
 }
+
+.radio-button:focus-visible .radio {
+    -fx-border-color: -pl-primary-focus;
+}

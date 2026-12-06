@@ -15,6 +15,7 @@
 ### Changes
 
 - changed "Save Recipe" button behavior: after it is clicked, it is disabled until the "Save" task is finished so user cannot attempt to save multiple times
+- added higher-contrast styling for keyboard-traversed elements
 
 #### Bugfixes
 
