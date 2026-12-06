@@ -253,7 +253,6 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 			recipeListController.initializeSearchField();
 			recipeListController.setRecipeService(recipeService);
 			recipeListController.setSession(currentSession);			
-			//			recipeListController.setRecipeApiService(recipeService.getRecipeApiService());
 
 			isRecipeListCached = true;
 		}

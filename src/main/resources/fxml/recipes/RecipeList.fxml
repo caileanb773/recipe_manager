@@ -111,7 +111,7 @@
    <center>
       <ScrollPane fx:id="recipeScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" stylesheets="@../../css/pages/recipe-list.css" BorderPane.alignment="CENTER">
          <content>
-            <StackPane>
+            <StackPane fx:id="listStackPane">
                <children>
                   <GridPane fx:id="gridView" hgap="10.0" maxHeight="1.7976931348623157E308" styleClass="background" vgap="10.0">
 					<columnConstraints>

@@ -29,6 +29,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -50,6 +51,8 @@ public class RecipeListController implements Navigable, Configurable {
 	@FXML private TextField recipeSearchField;
 	@FXML private Button filterResetBtn;
 	@FXML private ComboBox<String> recipeSortComboBox;
+	@FXML private StackPane listStackPane;
+	@FXML private Label fetchingRecipesLabel;
 
 	// Injectables
 	private NavigationHandler navigationHandler;
@@ -77,6 +80,11 @@ public class RecipeListController implements Navigable, Configurable {
 		cachedListCards = new HashMap<>();
 		
 		recipeSortComboBox.getItems().addAll("Name: A-Z", "Name: Z-A");
+		
+		// This label is only shown for as long as it takes to grab recipes from backend
+		// XXX confirm that this is actually displayed; hard to test
+		fetchingRecipesLabel = new Label("Fetching Recipes...");
+		listStackPane.getChildren().add(fetchingRecipesLabel);
 	}
 
 	public void initializeViewingMode() {
@@ -86,6 +94,9 @@ public class RecipeListController implements Navigable, Configurable {
 			logger.error("initializeViewingMode(): ViewingMode is null, defaulting to GRID.");
 			viewingMode = RecipeDisplayType.GRID;
 		}
+		
+		// Remove the "Fetching recipes" label so it doesn't interfere w/ display
+		listStackPane.getChildren().remove(fetchingRecipesLabel);
 
 		if (viewingMode == RecipeDisplayType.GRID) {
 			toggleGridViewMode();
