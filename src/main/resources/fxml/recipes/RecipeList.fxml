@@ -7,7 +7,6 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
@@ -16,6 +15,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import org.controlsfx.control.textfield.CustomTextField?>
 
 <BorderPane minHeight="400.0" minWidth="600.0" styleClass="background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ca.prepledger.controller.RecipeListController">
    <top>
@@ -38,21 +38,6 @@
                            <HBox.margin>
                               <Insets right="10.0" />
                            </HBox.margin>
-                           <children>
-                              <TextField fx:id="recipeSearchField" prefWidth="280.0" promptText="Search recipes..." styleClass="base-form-component" />
-                              <Button fx:id="filterResetBtn" contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#onFilterResetBtnClicked" styleClass="icon-only-button" text="Button">
-                                 <graphic>
-                                    <ImageView pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../img/icon/scaled/dark/reset.png" />
-                                       </image>
-                                    </ImageView>
-                                 </graphic>
-                                 <HBox.margin>
-                                    <Insets left="10.0" />
-                                 </HBox.margin>
-                              </Button>
-                           </children>
                         </HBox>
                         <Button fx:id="addRecipeBtn" alignment="CENTER" mnemonicParsing="false" onAction="#onAddRecipeButtonClicked" styleClass="primary-button" text="Add Recipe" textAlignment="CENTER">
                            <graphic>
@@ -92,6 +77,11 @@
                         </HBox>
                         <HBox alignment="CENTER_RIGHT" HBox.hgrow="SOMETIMES">
                            <children>
+                              <CustomTextField fx:id="recipeSearchField" prefWidth="280.0" promptText="Search recipes..." styleClass="base-form-component">
+                                 <HBox.margin>
+                                    <Insets right="30.0" />
+                                 </HBox.margin>
+                              </CustomTextField>
                               <ComboBox fx:id="recipeSortComboBox" onAction="#onRecipeSortComboBoxChanged" prefWidth="190.0" promptText="Sort by..." styleClass="pl-combo-box" visibleRowCount="12">
                                  <HBox.margin>
                                     <Insets />

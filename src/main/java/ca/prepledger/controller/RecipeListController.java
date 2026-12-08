@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.controlsfx.control.textfield.CustomTextField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,9 +26,11 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -48,7 +51,7 @@ public class RecipeListController implements Navigable, Configurable {
 	@FXML private GridPane gridView;
 	@FXML private VBox listView;
 	@FXML private Label recipeCountLabel;
-	@FXML private TextField recipeSearchField;
+	@FXML private CustomTextField recipeSearchField;
 	@FXML private Button filterResetBtn;
 	@FXML private ComboBox<String> recipeSortComboBox;
 	@FXML private StackPane listStackPane;
@@ -300,6 +303,20 @@ public class RecipeListController implements Navigable, Configurable {
 	}
 
 	public void initializeSearchField() {
+		
+		// Construct the reset button that lives in the text field
+		ImageView resetBtnImg = new ImageView(
+				new Image(getClass().getResourceAsStream(
+						"/img/icon/scaled/light/reset.png")));
+		
+		filterResetBtn = new Button("", resetBtnImg);
+		filterResetBtn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+		filterResetBtn.getStyleClass().add("icon-only-button");
+		filterResetBtn.setOnAction(e -> {
+			onFilterResetBtnClicked();
+		});
+		
+		recipeSearchField.setRight(filterResetBtn);
 		recipeSearchField.textProperty().addListener(
 				(observable, pref, last) -> filterRecipes(recipeSearchField.getText())
 				);
