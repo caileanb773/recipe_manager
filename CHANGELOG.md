@@ -23,7 +23,8 @@
 #### Bugfixes
 
 - fixed mass of css-related warnings on initial startup
-- added missing flag reset for unsaved changes on settings save btn click
+- added missing flag reset for unsaved changes on settings save btn click.
+- fixed scrollbar distance from recipegridcards
 
 ### v0.1.2
 

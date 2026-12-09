@@ -114,6 +114,9 @@
                      <StackPane.margin>
                         <Insets />
                      </StackPane.margin>
+                     <padding>
+                        <Insets right="10.0" />
+                     </padding>
                   </GridPane>
                   <VBox fx:id="listView" spacing="10.0" styleClass="background">
                      <padding>
