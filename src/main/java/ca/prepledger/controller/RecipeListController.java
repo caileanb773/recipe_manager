@@ -1,6 +1,7 @@
 package ca.prepledger.controller;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -305,9 +306,11 @@ public class RecipeListController implements Navigable, Configurable {
 	public void initializeSearchField() {
 		
 		// Construct the reset button that lives in the text field
+		URL resetIcon = getClass().getResource(
+				"/img/icon/scaled/light/reset.png");
+		
 		ImageView resetBtnImg = new ImageView(
-				new Image(getClass().getResourceAsStream(
-						"/img/icon/scaled/light/reset.png")));
+				new Image(resetIcon.toExternalForm()));
 		
 		filterResetBtn = new Button("", resetBtnImg);
 		filterResetBtn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);

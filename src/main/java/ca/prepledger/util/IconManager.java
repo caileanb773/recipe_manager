@@ -61,8 +61,6 @@ public class IconManager {
 	 * Recursive method that finds the Parent nodes in a graph, gets the children
 	 * of said parent, and calls "applyTheme()" on those children if the Node in
 	 * question is an ImageView.
-	 * 
-	 * @since v0.1.2
 	 */
 	public static void applyThemeToTree(
 	        Node root, Theme theme, Node excludedNode) {

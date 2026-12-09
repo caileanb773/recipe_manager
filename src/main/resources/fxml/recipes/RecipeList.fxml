@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import org.controlsfx.control.textfield.CustomTextField?>
@@ -50,7 +51,7 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="BOTTOM_CENTER" fillHeight="false" VBox.vgrow="SOMETIMES">
+                  <HBox alignment="CENTER_LEFT" fillHeight="false" VBox.vgrow="SOMETIMES">
                      <children>
                         <HBox alignment="CENTER_LEFT" HBox.hgrow="SOMETIMES">
                            <children>
@@ -75,13 +76,14 @@
                                  </graphic></Button>
                            </children>
                         </HBox>
-                        <HBox alignment="CENTER_RIGHT" HBox.hgrow="SOMETIMES">
+                        <HBox alignment="CENTER_LEFT" HBox.hgrow="SOMETIMES">
                            <children>
                               <CustomTextField fx:id="recipeSearchField" prefWidth="280.0" promptText="Search recipes..." styleClass="base-form-component">
                                  <HBox.margin>
-                                    <Insets right="30.0" />
+                                    <Insets left="15.0" right="30.0" />
                                  </HBox.margin>
                               </CustomTextField>
+                              <Region prefHeight="200.0" prefWidth="200.0" />
                               <ComboBox fx:id="recipeSortComboBox" onAction="#onRecipeSortComboBoxChanged" prefWidth="190.0" promptText="Sort by..." styleClass="pl-combo-box" visibleRowCount="12">
                                  <HBox.margin>
                                     <Insets />
