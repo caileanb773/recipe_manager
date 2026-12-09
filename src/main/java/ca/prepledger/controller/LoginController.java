@@ -23,6 +23,7 @@ import ca.prepledger.service.AuthService;
 import ca.prepledger.session.SessionHandler;
 import ca.prepledger.session.UserSession;
 import ca.prepledger.util.PrepLedgerDialog;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -49,7 +50,7 @@ public class LoginController implements Navigable, Configurable {
 	@FXML private ImageView emailIcon;
 	@FXML private ImageView passwordIcon;
 	@FXML private ImageView revealedPasswordIcon;
-	
+
 	private AuthService auth;
 	private NavigationHandler navigationHandler;
 	private SessionHandler sessionHandler;
@@ -72,14 +73,14 @@ public class LoginController implements Navigable, Configurable {
 		revealedPasswordIcon = new ImageView(
 				new Image(getClass().getResourceAsStream(
 						"/img/icon/scaled/other/visible.png")));
-		
+
 		emailAddress.setLeft(emailIcon);
 		password.setLeft(passwordIcon);
 		revealedPassword.setLeft(revealedPasswordIcon);
-		
+
 		password.textProperty().bindBidirectional(revealedPassword.textProperty());
 	}
-	
+
 	/**
 	 * If appconfig was last saved with rememberme = true, then set the value of
 	 * the email field to whatever the saved email is that was loaded from the 
@@ -88,14 +89,14 @@ public class LoginController implements Navigable, Configurable {
 	public void setRememberedEmail() {
 		if (appConfig.isRememberingMe()) {
 			String email = appConfig.getEmail();
-			
+
 			if (email != null) {
 				emailAddress.setText(email.toLowerCase());
 				rememberMe.setSelected(true);
 			}
 		}
 	}
-	
+
 	/**
 	 * Sets the password to be either hidden or not hidden.
 	 */
@@ -103,7 +104,7 @@ public class LoginController implements Navigable, Configurable {
 	public void onRevealPasswordChecked() {
 		setPasswordHidden(!revealPassword.isSelected());
 	}
-	
+
 	/**
 	 * Handles the "Reveal Password" logic & is controlled by the revealPassword 
 	 * checkbox. Sets the unneeded password field to be not visible & not managed, 
@@ -128,7 +129,7 @@ public class LoginController implements Navigable, Configurable {
 			PrepLedgerDialog.showForgotPasswordDialog("Please enter a valid email.");
 			return;
 		}
-		
+
 		// open prepledger.ca/forgot-password.html passing the email
 		try {
 			String url = "https://prepledger.ca/forgot-password.html?email="
@@ -147,67 +148,121 @@ public class LoginController implements Navigable, Configurable {
 
 	private void attemptLogin() {
 		String email = emailAddress.getText().trim();
-		UserSession session = null;
+		String enteredPassword = password.getText();
 
-		// fail on empty email/password
-		if (email.isBlank() || password.getText().isBlank()) {
+		// Fail on empty email/password
+		if (email.isBlank() || enteredPassword.isBlank()) {
 			if (email.isBlank()) {
-				PrepLedgerDialog.showLoginError("Please enter an email.");				
-			} else if (password.getText().isBlank()) {
+				PrepLedgerDialog.showLoginError("Please enter an email.");
+			} else {
 				PrepLedgerDialog.showLoginError("Please enter a password.");
 			}
 			return;
 		}
 
-		// fail on invalid email (i.e., doesn't match name@url.domain)
+		// Fail on invalid email
 		if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
 			PrepLedgerDialog.showLoginError("Please enter a valid email.");
 			return;
 		}
-		
-		// try to log in
-		try {
-			session = auth.login(email, password.getText());
-		} catch (AuthException e) {
 
-		    if (e.getCode().equals("PENDING_VERIFICATION")) {
-		        if (PrepLedgerDialog.showVerificationRequired()) {
-		            try {
-		                auth.resendVerification(email);
+		signIn.setText("Signing in...");
+		signIn.setDisable(true);
 
-		                PrepLedgerDialog.showGenericInfo("A new verification email "
-		                		+ "has been sent. Please check your inbox."
-		                );
-		            } catch (IOException | InterruptedException ex) {
-		            	PrepLedgerDialog.showLoginError("Unable to resend "
-		            			+ "verification email. Please try again later."
-		                );
-		            }
-		        }
-		    }
-
-		    return;
-		} catch (IOException | InterruptedException e) {
-		    PrepLedgerDialog.showLoginError(e.getMessage());
-		    return;
-		}
-		
-		if (session != null) {
-			logger.info("Logged in as {}", 
-					session.getEmail() + " at " + Time.valueOf(LocalTime.now()));
-
-			// handle email remembering here
-			if (rememberMe.isSelected()) {
-				appConfig.setRememberMe(true);
-				appConfig.setEmail(email);
+		Task<UserSession> loginTask = new Task<>() {
+			@Override
+			protected UserSession call() throws Exception {
+				return auth.login(email, enteredPassword);
 			}
-			
-			// tell our session handler (main) to dispose this window and open PrepLedger
-			sessionHandler.onLoginSuccess(session);
-		} else {
-			PrepLedgerDialog.showLoginError("Invalid credentials.");
-		}
+		};
+
+		loginTask.setOnSucceeded(event -> {
+			UserSession session = loginTask.getValue();
+
+			signIn.setText("Sign In");
+			signIn.setDisable(false);
+
+			if (session != null) {
+				logger.info("Logged in as {} at {}",
+						session.getEmail(),
+						Time.valueOf(LocalTime.now()));
+
+				// Handle email remembering here
+				if (rememberMe.isSelected()) {
+					appConfig.setRememberMe(true);
+					appConfig.setEmail(email);
+				}
+
+				// Dispose this window and open PrepLedger
+				sessionHandler.onLoginSuccess(session);
+
+			} else {
+				PrepLedgerDialog.showLoginError("Invalid credentials.");
+			}
+		});
+
+
+		loginTask.setOnFailed(event -> {
+			signIn.setText("Sign In");
+			signIn.setDisable(false);
+
+			Throwable exception = loginTask.getException();
+
+			if (exception instanceof AuthException e) {
+
+				if (e.getCode().equals("PENDING_VERIFICATION")) {
+					if (PrepLedgerDialog.showVerificationRequired()) {
+
+						signIn.setText("Sending email...");
+						signIn.setDisable(true);
+
+						Task<Void> resendTask = new Task<>() {
+							@Override
+							protected Void call() throws Exception {
+								auth.resendVerification(email);
+								return null;
+							}
+						};
+
+						resendTask.setOnSucceeded(resendEvent -> {
+							signIn.setText("Sign In");
+							signIn.setDisable(false);
+
+							PrepLedgerDialog.showGenericInfo(
+									"A new verification email has been sent. "
+											+ "Please check your inbox."
+									);
+						});
+
+						resendTask.setOnFailed(resendEvent -> {
+							signIn.setText("Sign In");
+							signIn.setDisable(false);
+
+							PrepLedgerDialog.showLoginError(
+									"Unable to resend verification email. "
+											+ "Please try again later."
+									);
+						});
+
+						Thread resendThread = new Thread(
+								resendTask, "verification-resend");
+						resendThread.setDaemon(true);
+						resendThread.start();
+					}
+				}
+
+			} else if (exception instanceof IOException
+					|| exception instanceof InterruptedException) {
+				PrepLedgerDialog.showLoginError(exception.getMessage());
+			}
+		});
+
+
+		Thread thread = new Thread(loginTask, "login-task");
+		thread.setDaemon(true);
+		thread.start();
 	}
+
 
 	@FXML
 	private void onStartInOfflineModeBtnClicked() {
@@ -218,7 +273,7 @@ public class LoginController implements Navigable, Configurable {
 	private void onCreateAccountBtnClicked() {
 		showRegisterScreen();
 	}
-	
+
 	private void showRegisterScreen() {
 		try {
 			navigationHandler.navigateTo(ContextArea.REGISTER);
