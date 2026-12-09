@@ -92,6 +92,10 @@
     -fx-border-color: -pl-control-border;
 }
 
+.combo-box:focus-visible {
+    -fx-border-color: -pl-primary-focus;
+}
+
 .combo-box .list-cell {
     -fx-text-fill: -pl-text-muted;
     -fx-background-color: -pl-control-background;
