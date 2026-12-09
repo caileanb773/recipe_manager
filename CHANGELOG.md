@@ -19,6 +19,7 @@
 - changed position of & altered recipe search bar to have inline reset button
 - added styling to indicate when comboboxes have been keyboard-traversed
 - changed login mechanism to only allow one attempt until a result is returned
+- fixed centering of cancel button in newrecipe view
 
 #### Bugfixes
 
