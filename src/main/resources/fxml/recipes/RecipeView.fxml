@@ -177,14 +177,14 @@
                <children>
                   <HBox fx:id="titleHeader" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
                      <children>
-                        <Label fx:id="recipeTitleHeader" styleClass="header" HBox.hgrow="NEVER">
+                        <Label fx:id="recipeTitleHeader" maxWidth="500.0" styleClass="header" HBox.hgrow="NEVER">
                            <HBox.margin>
                               <Insets left="15.0" />
                            </HBox.margin>
                         </Label>
                      </children>
                   </HBox>
-                  <HBox fx:id="headerButtons">
+                  <HBox fx:id="headerButtons" alignment="CENTER_LEFT">
                      <children>
                         <Button fx:id="editButton" mnemonicParsing="false" onAction="#onEditButtonClicked" styleClass="default-button" text="Edit" HBox.hgrow="NEVER">
                            <HBox.margin>
