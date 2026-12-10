@@ -20,6 +20,7 @@
 - added styling to indicate when comboboxes have been keyboard-traversed
 - changed login mechanism to only allow one attempt until a result is returned
 - fixed centering of cancel button in newrecipe view
+- added confirmation dialog on export success
 
 #### Bugfixes
 

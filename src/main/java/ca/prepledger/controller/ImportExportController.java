@@ -108,6 +108,7 @@ public class ImportExportController {
 
 	    try {
 	        attemptExportRecipes(recipesToExport, path.toString());
+	        PrepLedgerDialog.displayPostExportDialog(recipesToExport.size());
 	        logger.info("onExportBtnClicked(): Recipes exported successfully to {}", path);
 	    } catch (JsonProcessingException e) {
 	        logger.error("onExportBtnClicked(): JsonProcessingException encountered: {}", e);

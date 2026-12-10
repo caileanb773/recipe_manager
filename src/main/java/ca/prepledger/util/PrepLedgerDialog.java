@@ -277,7 +277,7 @@ public class PrepLedgerDialog {
 	public static void displayPostImportDialog(int numImported) {
 		Alert alert = new Alert(Alert.AlertType.INFORMATION);
 		alert.setTitle("Import Complete");
-		alert.setHeaderText("Recipes imported successfully");
+		alert.setHeaderText("Complete");
 		alert.setContentText(numImported + " recipes were imported.");
 		alert.getDialogPane().getStylesheets().addAll(
 				PrepLedgerDialog.class.getResource("/css/theme.css").toExternalForm(),
@@ -291,6 +291,18 @@ public class PrepLedgerDialog {
 		alert.setTitle("Export Error");
 		alert.setHeaderText("Could not complete export operation.");
 		alert.setContentText("No recipes to export!");
+		alert.getDialogPane().getStylesheets().addAll(
+				PrepLedgerDialog.class.getResource("/css/theme.css").toExternalForm(),
+				PrepLedgerDialog.class.getResource("/css/components/alert.css").toExternalForm());
+		
+		alert.showAndWait();
+	}
+	
+	public static void displayPostExportDialog(int numExported) {
+		Alert alert = new Alert(Alert.AlertType.INFORMATION);
+		alert.setTitle("Export Complete");
+		alert.setHeaderText("Complete");
+		alert.setContentText("Successfully exported " + numExported + " recipe(s).");
 		alert.getDialogPane().getStylesheets().addAll(
 				PrepLedgerDialog.class.getResource("/css/theme.css").toExternalForm(),
 				PrepLedgerDialog.class.getResource("/css/components/alert.css").toExternalForm());
