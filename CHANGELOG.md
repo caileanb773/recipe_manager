@@ -21,6 +21,8 @@
 - changed login mechanism to only allow one attempt until a result is returned
 - fixed centering of cancel button in newrecipe view
 - added confirmation dialog on export success
+- added keyboard shortcuts for the following:
+	- navigating away from editing, viewing recipes
 
 #### Bugfixes
 

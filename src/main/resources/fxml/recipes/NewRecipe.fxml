@@ -54,7 +54,7 @@
                   </HBox>
                   <HBox fx:id="headerBtnsHBox" alignment="CENTER_LEFT">
                      <children>
-                        <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#onCancelButtonClicked" styleClass="default-button" text="Cancel" HBox.hgrow="NEVER">
+                        <Button fx:id="cancelButton" cancelButton="true" mnemonicParsing="false" onAction="#onCancelButtonClicked" styleClass="default-button" text="Cancel" HBox.hgrow="NEVER">
                            <HBox.margin>
                               <Insets right="15.0" />
                            </HBox.margin></Button>
