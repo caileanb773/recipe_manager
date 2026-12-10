@@ -23,6 +23,7 @@
 - added confirmation dialog on export success
 - added keyboard shortcuts for the following:
 	- navigating away from editing, viewing recipes
+	- saving changes while creating/editing recipe (ctl + s)
 
 #### Bugfixes
 

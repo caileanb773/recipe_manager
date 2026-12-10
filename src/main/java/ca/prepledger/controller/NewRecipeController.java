@@ -27,10 +27,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -41,6 +46,7 @@ import javafx.scene.layout.VBox;
  */
 public class NewRecipeController implements Navigable, Configurable, UnsavedChangesHandler {
 
+	@FXML private BorderPane rootPane;
 	@FXML private Button cancelButton;
 	@FXML private Button saveRecipeButton;
 	@FXML private Button addIngredientButton;
@@ -66,6 +72,13 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 	@FXML
 	private void initialize() {
 		Platform.runLater(() -> recipeTitleField.requestFocus());
+		
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                KeyCombination shortcut = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
+                newScene.getAccelerators().put(shortcut, this::onSaveRecipeButtonClicked);
+            }
+        });
 	}
 	
 	public void initializeChangeListeners() {
@@ -95,6 +108,14 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 
 		// done initializing
 		initializing = false;
+	}
+	
+	public void initializeSaveShortcut() {
+		KeyCombination saveCombo = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
+		Scene scene = saveRecipeButton.getScene();
+		scene.getAccelerators().put(saveCombo, () -> {
+		    onSaveRecipeButtonClicked();
+		});
 	}
 
 	@FXML
