@@ -24,6 +24,7 @@
 - added keyboard shortcuts for the following:
 	- navigating away from editing, viewing recipes
 	- saving changes while creating/editing recipe (ctl + s)
+	- increasing scroll speed in recipe list (hold ctrl + scroll)
 
 #### Bugfixes
 

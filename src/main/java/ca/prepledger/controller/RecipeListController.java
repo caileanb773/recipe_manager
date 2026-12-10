@@ -32,6 +32,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -74,6 +75,7 @@ public class RecipeListController implements Navigable, Configurable {
 	private Map<Recipe, Node> cachedListCards;
 	private RecipeDisplayType viewingMode;
 	private int recipeCount = 0;
+	private double scrollSpeedMultiplier = 3.0;
 	private static final Logger logger = LoggerFactory.getLogger(RecipeListController.class);
 
 
@@ -89,6 +91,29 @@ public class RecipeListController implements Navigable, Configurable {
 		// XXX confirm that this is actually displayed; hard to test
 		fetchingRecipesLabel = new Label("Fetching Recipes...");
 		listStackPane.getChildren().add(fetchingRecipesLabel);
+		
+		recipeScrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+            // Check if Ctrl (or Cmd on macOS via isShortcutDown()) is held
+            if (event.isShortcutDown() && event.getDeltaY() != 0) {
+                
+                // Calculate total scrollable height
+                double contentHeight = recipeScrollPane.getContent().getBoundsInLocal().getHeight();
+                double viewportHeight = recipeScrollPane.getViewportBounds().getHeight();
+                double scrollableHeight = contentHeight - viewportHeight;
+
+                if (scrollableHeight > 0) {
+                    // Convert pixel delta to a 0.0–1.0 vvalue shift
+                    double deltaV = (event.getDeltaY() * scrollSpeedMultiplier) / scrollableHeight;
+                    double newVvalue = recipeScrollPane.getVvalue() - deltaV;
+
+                    // Clamp between 0.0 (top) and 1.0 (bottom)
+                    recipeScrollPane.setVvalue(Math.max(0.0, Math.min(1.0, newVvalue)));
+                }
+
+                // Prevent the ScrollPane from also applying its default 1x scroll
+                event.consume();
+            }
+        });
 	}
 
 	public void initializeViewingMode() {
