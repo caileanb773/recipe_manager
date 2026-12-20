@@ -121,6 +121,7 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 	@FXML
 	public void onNavBackButtonClicked() {
 		if (canNavigateAwayAfterConfirmingUnsavedChanges()) {
+			userHasUnsavedChanges = false; // XXX Hacky, prevents double-confirm dialogs
 			goBackToRecipesList();
 		}
 	}
@@ -133,6 +134,7 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 	@FXML
 	public void onCancelButtonClicked() {
 		if (canNavigateAwayAfterConfirmingUnsavedChanges()) {
+			userHasUnsavedChanges = false; // XXX Hacky, prevents double-confirm dialogs
 			goBackToRecipesList();
 		}
 	}
@@ -145,7 +147,7 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 	 * 
 	 * @return True to discard changes, false to stay in this view.
 	 */
-	private boolean canNavigateAwayAfterConfirmingUnsavedChanges() {
+	private boolean canNavigateAwayAfterConfirmingUnsavedChanges() {	
 		if (userHasUnsavedChanges) {
 			Choice choice = PrepLedgerDialog.showGenericConfirmationDialog(
 					"Are you sure? This recipe has unsaved changes.",
