@@ -2,6 +2,8 @@ package ca.prepledger.config;
 
 import java.util.function.Consumer;
 
+import ca.prepledger.model.IngredientUnit;
+
 /**
  * Contents: Contains the configurable fields of the application. The Config
  * Manager will load a configuration from a .cfg file and return an AppConfig,
@@ -12,6 +14,9 @@ import java.util.function.Consumer;
  */
 public class AppConfig {
 
+	private Consumer<Theme> themeChangeListener;
+
+	// Configurables
 	private AppLanguage language;
 	private RecipeDisplayType recipeDisplayType;
 	private Theme theme;
@@ -19,15 +24,13 @@ public class AppConfig {
 	private boolean isAutoBackupOn;
 	private boolean rememberMe;
 	private String email;
-	private Consumer<Theme> themeChangeListener;
+	private IngredientUnit preferredIngredientUnits;
 
 	
 	/**
 	 * Default constructor sets default preferences. These can be changed by the
 	 * user via 'settings' and will be overridden when the ConfigManager loads a 
 	 * configuration from the config file.
-	 * 
-	 * @since v0.1.0
 	 */
 	public AppConfig() {
 		this.language = AppLanguage.ENGLISH;
@@ -37,13 +40,12 @@ public class AppConfig {
 		this.isAutoBackupOn = true;
 		this.rememberMe = false;
 		this.email = "";
+		this.preferredIngredientUnits = IngredientUnit.DECIMAL;
 	}
 
 	/**
 	 * Parameterized constructor allows custom configuration to be loaded via the
 	 * config manager.
-	 * 
-	 * @since v0.1.0
 	 */
 	public AppConfig(
 			AppLanguage language,
@@ -52,7 +54,8 @@ public class AppConfig {
 			boolean areTooltipsOn,
 			boolean isAutoBackupOn,
 			boolean rememberMe,
-			String email) {
+			String email,
+			IngredientUnit preferredIngredientUnits) {
 		this.language = language;
 		this.recipeDisplayType = recipeDisplayType;
 		this.theme = theme;
@@ -60,6 +63,7 @@ public class AppConfig {
 		this.isAutoBackupOn = isAutoBackupOn;
 		this.rememberMe = rememberMe;
 		this.email = email;
+		this.preferredIngredientUnits = preferredIngredientUnits;
 	}
 	
 	public void setThemeChangeListener(Consumer<Theme> listener) {
@@ -105,8 +109,6 @@ public class AppConfig {
 	
 	/**
 	 * Getter for isAutoBackupOn.
-	 * 
-	 * @since v0.1.2
 	 */
 	public boolean isAutoBackupOn() {
 		return isAutoBackupOn;
@@ -114,8 +116,6 @@ public class AppConfig {
 	
 	/**
 	 * Setter for isAutoBackupOn.
-	 * 
-	 * @since v0.1.2
 	 */
 	public void setAutoBackupOn(boolean isAutoBackupOn) {
 		this.isAutoBackupOn = isAutoBackupOn;
@@ -137,4 +137,12 @@ public class AppConfig {
 		this.email = email;
 	}
 
+	public IngredientUnit getPreferredIngredientUnits() {
+		return preferredIngredientUnits;
+	}
+	
+	public void setPreferredIngredientUnits(IngredientUnit preferredIngredientUnits) {
+		this.preferredIngredientUnits = preferredIngredientUnits;
+	}
+	
 }

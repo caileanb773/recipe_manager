@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ca.prepledger.constant.Constants;
+import ca.prepledger.model.IngredientUnit;
 
 /**
  * Contents: Manages loading and saving of Application Configuration. By default,
@@ -38,6 +39,7 @@ public class ConfigManager {
 		boolean isAutoBackupOn = true;
 		boolean rememberMe = false;
 		String email = "";
+		IngredientUnit preferredIngredientUnit = IngredientUnit.DECIMAL;
 
 		// edge case for if a dir named "settings.cfg" exists in the config folder
 		if (!isValidSettingsPath()) {
@@ -49,7 +51,8 @@ public class ConfigManager {
 					areToolTipsOn,
 					isAutoBackupOn,
 					rememberMe,
-					email
+					email,
+					preferredIngredientUnit
 					);
 		}
 
@@ -132,6 +135,14 @@ public class ConfigManager {
 				case "email":
 					email = value;
 					break;
+				case "ingredientunit":
+					try {
+						preferredIngredientUnit = IngredientUnit.valueOf(value);
+					} catch (IllegalArgumentException e) {
+						logger.warn("load(): Invalid value for preferredingredient encountered in settings.cfg");
+						preferredIngredientUnit = IngredientUnit.DECIMAL;
+					}
+					break;
 				default:
 					logger.warn("load(): Invalid key " + key + " encountered in "
 							+ "settings.cfg");
@@ -152,7 +163,8 @@ public class ConfigManager {
 				areToolTipsOn,
 				isAutoBackupOn,
 				rememberMe,
-				email);
+				email,
+				preferredIngredientUnit);
 	}
 
 	public void save(AppConfig config) throws IOException {		
@@ -197,6 +209,8 @@ public class ConfigManager {
 			writer.write("rememberme=" + String.valueOf(config.isRememberingMe()));
 			writer.newLine();
 			writer.write("email=" + config.getEmail());
+			writer.newLine();
+			writer.write("ingredientunit=" + config.getPreferredIngredientUnits().toString());
 
 		} catch (IOException e) {
 			throw new IOException("IOException during ConfigManager.save(): {}", e);
