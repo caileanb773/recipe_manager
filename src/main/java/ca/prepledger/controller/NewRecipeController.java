@@ -403,7 +403,7 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 		controller.setOnDelete(this::removeIngredientRow);
 
 		// Set the ingredient fields to the data from passed ingredient
-		controller.setIngredient(ingredient);
+		controller.setIngredient(ingredient, appConfig.getPreferredIngredientUnits());
 
 		// Add at 2nd last index so "Add Ingredient" button is last
 		ObservableList<Node> children = ingredientsVBox.getChildren();

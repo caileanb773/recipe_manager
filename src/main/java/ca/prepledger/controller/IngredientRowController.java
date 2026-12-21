@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import ca.prepledger.model.Fraction;
 import ca.prepledger.model.Ingredient;
+import ca.prepledger.model.IngredientUnit;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -186,10 +187,18 @@ public class IngredientRowController {
 		return val;
 	}
 
-	public void setIngredient(Ingredient ingredient) {
+	public void setIngredient(Ingredient ingredient, IngredientUnit unitType) {
 		String name = ingredient.getName();
 		String unit = ingredient.getUnit();
-		String amt = ingredient.getAmount();
+		String amt;
+		
+		// Ingredients can either be displayed in fractional or decimal form
+		if (unitType == IngredientUnit.DECIMAL) {
+			amt = ingredient.getAmountDecimal().toPlainString();	
+		} else {
+			amt = ingredient.getAmountFraction().toString();
+		}
+		
 		String note = ingredient.getNotes();
 		ingredientNameField.setText((name == null) ? null : name);
 		ingredientUnitComboBox.setValue((unit == null) ? null : unit);

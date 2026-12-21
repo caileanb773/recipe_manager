@@ -1,5 +1,6 @@
 package ca.prepledger.model;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -61,6 +62,11 @@ public class Ingredient {
 	@JsonIgnore
 	public Fraction getAmountFraction() {
 		return amount;
+	}
+	
+	@JsonIgnore
+	public BigDecimal getAmountDecimal() {
+		return Fraction.toBigDecimal(amount).stripTrailingZeros();
 	}
 
 	@JsonProperty("amount")
