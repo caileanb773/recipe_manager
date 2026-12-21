@@ -9,6 +9,7 @@ import ca.prepledger.config.AppLanguage;
 import ca.prepledger.config.Configurable;
 import ca.prepledger.config.RecipeDisplayType;
 import ca.prepledger.config.Theme;
+import ca.prepledger.model.IngredientUnit;
 import ca.prepledger.navigation.UnsavedChangesHandler;
 import ca.prepledger.session.SessionHandler;
 import ca.prepledger.util.PrepLedgerDialog;
@@ -31,6 +32,7 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 
 	@FXML private ComboBox<String> languageComboBox;
 	@FXML private ComboBox<String> recipeViewComboBox;
+	@FXML private ComboBox<String> ingredientUnitComboBox;
 	@FXML private RadioButton themeLightRadioButton;
 	@FXML private RadioButton themeDarkRadioButton;
 	@FXML private CheckBox toolTipsCheckbox;
@@ -49,6 +51,7 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 	private void initialize() {
 		setLanguageComboBoxItems();
 		setViewStyleComboBoxItems();
+		setRecipeUnitComboBoxItems();
 		initializeChangeListeners();
 	}
 
@@ -128,6 +131,13 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 	private void onRecipeViewStyleSelected() {
 		
 	}
+	
+	@FXML
+	private void onIngredientUnitSelected() {
+		IngredientUnit selectedIngredientUnit;
+		
+		System.out.println(ingredientUnitComboBox.getValue().toString());
+	}
 
 	@FXML
 	private void onDarkRadioButtonClicked() {
@@ -203,6 +213,13 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 		ObservableList<String> items = recipeViewComboBox.getItems();
 		items.add("Grid");
 		items.add("List");
+	}
+	
+	@FXML
+	private void setRecipeUnitComboBoxItems() {
+		ObservableList<String> items = ingredientUnitComboBox.getItems();
+		items.add("Fractional");
+		items.add("Decimal");
 	}
 
 	@FXML
