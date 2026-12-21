@@ -8,6 +8,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ca.prepledger.config.AppConfig;
 import ca.prepledger.model.Fraction;
 import ca.prepledger.model.Ingredient;
 import ca.prepledger.model.Recipe;
@@ -68,6 +69,7 @@ public class RecipeViewController {
 	private boolean hasIngredientsTabBeenClicked = false;
 	private boolean hasDirectionsTabBeenClicked = false;
 	private ArrayList<CollapsibleIngredientRowController> ingredientRowControllers;
+	private AppConfig appConfig;
 	private static final Logger logger = LoggerFactory.getLogger(RecipeViewController.class);
 
 
@@ -377,4 +379,8 @@ public class RecipeViewController {
 		navigationHandler = appShellController;
 	}
 			
+	public void setAppConfig(AppConfig appConfig) {
+		this.appConfig = appConfig;
+	}
+	
 }

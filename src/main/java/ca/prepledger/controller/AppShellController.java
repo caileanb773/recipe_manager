@@ -390,6 +390,7 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 		// Register this class as the RecipeList's navigation handler
 		RecipeViewController controller = loader.getController();
 		controller.setNavigationHandler(this);
+		controller.setAppConfig(appConfig);
 		controller.setRecipeToView(recipe);
 		controller.populateOverview();
 		controller.setScaleProperties();
