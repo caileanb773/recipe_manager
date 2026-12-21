@@ -32,7 +32,7 @@
 - added missing flag reset for unsaved changes on settings save btn click.
 - fixed scrollbar distance from recipegridcards
 - enforced maximum displayed recipe title length in recipeview to prevent ui interference
-- fixed bug where user is warned about unsaved changes twice 
+- fixed bug where user is warned about unsaved changes twice when adding new recipe
 
 ### v0.1.2
 
