@@ -63,8 +63,16 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 	 * in AppConfig.
 	 */
 	public void setSettingsFieldsFromConfig() {
-		languageComboBox.setValue(capitalize(appConfig.getLanguage().toString()));
-		recipeViewComboBox.setValue(capitalize(appConfig.getRecipeDisplayType().toString()));
+		
+		// Set the prompt text for all combo boxes
+		languageComboBox.setValue(capitalize(
+				appConfig.getLanguage().toString()));
+		recipeViewComboBox.setValue(capitalize(
+				appConfig.getRecipeDisplayType().toString()));
+		ingredientUnitComboBox.setValue(capitalize(
+				appConfig.getPreferredIngredientUnits().toString()));
+		
+		// Manually select radio buttons/checkboxes based on values from cfg
 		if (appConfig.getTheme().equals(Theme.LIGHT)) {
 			selectLightThemeRadioButton();
 			deselectDarkThemeRadioButton();
@@ -83,6 +91,10 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 		});
 		
 		recipeViewComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+			hasUnsavedChanges = true;
+		});
+		
+		ingredientUnitComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
 			hasUnsavedChanges = true;
 		});
 	}
@@ -125,18 +137,6 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 	@FXML
 	private void onLanguageSelected() {
 		PrepLedgerDialog.showUnimplementedFeatureDialog();
-	}
-
-	@FXML
-	private void onRecipeViewStyleSelected() {
-		
-	}
-	
-	@FXML
-	private void onIngredientUnitSelected() {
-		IngredientUnit selectedIngredientUnit;
-		
-		System.out.println(ingredientUnitComboBox.getValue().toString());
 	}
 
 	@FXML
@@ -244,12 +244,15 @@ public class SettingsController implements Configurable, UnsavedChangesHandler {
 		Theme theme = getSelectedTheme();
 		boolean areToolTipsEnabled = toolTipsCheckbox.isSelected();
 		boolean isAutoBackupOn = autoBackupCheckbox.isSelected();
+		IngredientUnit preferredIngredientUnit = IngredientUnit.valueOf(
+				ingredientUnitComboBox.getValue().toUpperCase());
 		
 		appConfig.setLanguage(language);
 		appConfig.setRecipeDisplayType(recipeDisplayType);
 		appConfig.setTheme(theme);
 		appConfig.setTooltipsOn(areToolTipsEnabled);
 		appConfig.setAutoBackupOn(isAutoBackupOn);
+		appConfig.setPreferredIngredientUnits(preferredIngredientUnit);
 		
 		savedConfirmation.setText("Saved!");
 		
