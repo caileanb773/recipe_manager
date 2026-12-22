@@ -5,6 +5,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane styleClass="background" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
@@ -18,10 +19,19 @@
       <URL value="@../../css/components/radio-button.css" />
    </stylesheets>
    <top>
-      <Label styleClass="header" text="Notifications" BorderPane.alignment="TOP_LEFT">
+      <HBox alignment="CENTER_LEFT" BorderPane.alignment="TOP_LEFT">
          <BorderPane.margin>
             <Insets left="15.0" top="15.0" />
-         </BorderPane.margin></Label>
+         </BorderPane.margin>
+         <children>
+            <Label styleClass="header" text="Notifications" />
+            <Label styleClass="sub-header" text="Stay informed &amp; connected.">
+               <HBox.margin>
+                  <Insets left="15.0" right="15.0" top="5.0" />
+               </HBox.margin>
+            </Label>
+         </children>
+      </HBox>
    </top>
    <center>
       <VBox alignment="CENTER" spacing="20.0" BorderPane.alignment="CENTER">

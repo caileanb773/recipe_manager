@@ -30,10 +30,19 @@
       <URL value="@../../css/components/radio-button.css" />
    </stylesheets>
    <top>
-      <Label styleClass="header" text="Settings" BorderPane.alignment="TOP_LEFT">
+      <HBox alignment="CENTER_LEFT" BorderPane.alignment="TOP_LEFT">
          <BorderPane.margin>
             <Insets left="15.0" top="15.0" />
-         </BorderPane.margin></Label>
+         </BorderPane.margin>
+         <children>
+            <Label styleClass="header" text="Settings" />
+            <Label styleClass="sub-header" text="Personalize your PrepLedger experience.">
+               <HBox.margin>
+                  <Insets left="15.0" right="15.0" top="5.0" />
+               </HBox.margin>
+            </Label>
+         </children>
+      </HBox>
    </top>
    <center>
       <VBox alignment="TOP_CENTER" spacing="20.0" BorderPane.alignment="CENTER">
