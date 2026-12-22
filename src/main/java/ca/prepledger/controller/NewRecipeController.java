@@ -307,12 +307,27 @@ public class NewRecipeController implements Navigable, Configurable, UnsavedChan
 		}
 	}
 
+	/**
+	 * Sets the 'Current Recipe' to the one the user wishes to edit. Since this
+	 * is a shared controller (both 'New' and 'Edit' recipe functionality is
+	 * present), the controller distinguishes if it is in 'Edit' mode. If it is,
+	 * then this method must be called to set the recipe to edit.
+	 * 
+	 * Sets the fields of the recipe (title, directions, tags, and all ingredients)
+	 * and then resets the 'userHasUnsavedChanges' flag.
+	 * 
+	 * @param recipe - The recipe that the user is trying to edit.
+	 */
 	public void setRecipeToEdit(Recipe recipe) {
 		this.currentRecipe = recipe;
 		editMode = true;
 
 		populateFields(recipe);
 		recipeCardHeader.setText("Edit Recipe");
+		
+		/* Fix for user being prompted to proceed with unsaved changes even if 
+		 * no changes were made */
+		userHasUnsavedChanges = false;
 	}
 
 	private void populateFields(Recipe recipe) {
