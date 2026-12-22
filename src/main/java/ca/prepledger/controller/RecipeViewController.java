@@ -142,7 +142,7 @@ public class RecipeViewController {
 
 		// Wire the callback for when row's delete button is pressed
 		controller.setIngredient(ingredient);
-		controller.initializeIngredientFields();
+		controller.initializeIngredientFields(appConfig.getPreferredIngredientUnits());
 
 		children.add(ingredientRow);
 	}
@@ -325,7 +325,7 @@ public class RecipeViewController {
 		applyScaleAndAdjustment();
 		
 		for (CollapsibleIngredientRowController c : ingredientRowControllers) {
-			c.initializeIngredientFields();
+			c.initializeIngredientFields(appConfig.getPreferredIngredientUnits());
 		}
 	}
 
@@ -333,7 +333,7 @@ public class RecipeViewController {
 	    batchScaleLabel.setText(currentScale.stripTrailingZeros().toPlainString() + "×");
 
 	    for (CollapsibleIngredientRowController c : ingredientRowControllers) {
-	        c.setScale(currentScale);
+	        c.setScale(currentScale, appConfig.getPreferredIngredientUnits());
 	    }
 	}
 

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import ca.prepledger.model.Fraction;
 import ca.prepledger.model.Ingredient;
+import ca.prepledger.model.IngredientUnit;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
@@ -26,9 +27,17 @@ public class CollapsibleIngredientRowController {
 		this.ingredient = ing;
 	}
 	
-	public void initializeIngredientFields() {
+	public void initializeIngredientFields(IngredientUnit unitType) {
 		String name = ingredient.getName();
-		String amount = ingredient.getAmount();
+		String amount;
+		
+		// Ingredient units can be displayed in either fractional or decimal
+		if (unitType == IngredientUnit.DECIMAL) {
+			amount = ingredient.getAmountDecimal().toPlainString();			
+		} else {
+			amount = ingredient.getAmountFraction().toString();
+		}
+		
 		String unit = ingredient.getUnit();
 		String notes = ingredient.getNotes();
 		
@@ -36,7 +45,7 @@ public class CollapsibleIngredientRowController {
 			ingredientName.setText(name);
 		}
 
-		if (amount != null) {
+		if (amount != null) {			
 			if (unit != null) {
 				ingredientAmtUnit.setText(amount + " " + unit);
 			} else {
@@ -53,17 +62,26 @@ public class CollapsibleIngredientRowController {
 		return this.ingredient;
 	}
 	
-	public void setScale(BigDecimal scale) {
+	public void setScale(BigDecimal scale, IngredientUnit unit) {
 	    Fraction originalAmount = ingredient.getAmountFraction();
+	    String displayedAmount;
 
 	    if (originalAmount == null) {
 	        return;
 	    }
 
+	    // Scale the amount in BigDecimal form
 	    BigDecimal scaledAmount = Fraction.toBigDecimal(
 	    		originalAmount).multiply(scale).stripTrailingZeros();
     
-	    setScaledUnitAmountLabel(scaledAmount.toPlainString());
+	    // Convert the amount to the preferred display type	    
+	    if (unit == IngredientUnit.DECIMAL) {
+	    	displayedAmount = scaledAmount.toPlainString();
+	    } else {
+	    	displayedAmount = new Fraction(scaledAmount).toString();
+	    }
+	    
+	    setScaledUnitAmountLabel(displayedAmount);
 	}
 	
 	// For scaling use only
