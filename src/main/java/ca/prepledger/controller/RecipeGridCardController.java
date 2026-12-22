@@ -47,7 +47,12 @@ public class RecipeGridCardController implements Navigable {
 	private NavigationHandler navigationHandler;
 	private UserSession currentSession;
 	private static final Logger logger = LoggerFactory.getLogger(RecipeGridCardController.class);
-
+	private Image tempImage;
+	
+	@FXML
+	public void initialize() {
+		tempImage = getDefaultImage();
+	}
 
 	public void setRecipe(Recipe recipe) {
 		this.recipe = recipe;
@@ -66,8 +71,8 @@ public class RecipeGridCardController implements Navigable {
 			tagsList.add(tagLabel);
 		});
 
-		// Set only default image for now until custom images are supported
-		Image tempImage = getDefaultImage();
+//		// Set only default image for now until custom images are supported
+//		Image tempImage = getDefaultImage();
 		
 		if (tempImage != null) {
 			recipeImage.setImage(tempImage);
