@@ -11,6 +11,7 @@
 - added batch file for creating installer
 - added "reveal password" option to login screen
 - added CHANGELOG.md
+- added "preferred ingredient units" setting & implementation
 
 ### Changes
 
