@@ -48,13 +48,14 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	private SessionHandler sessionHandler;
 	private ConnectionManager connectionManager;
 	private static final Logger logger = LoggerFactory.getLogger(AppShellController.class);
+	private RecipeService recipeService;
 
 	// managed controllers
-	private RecipeService recipeService;
 	private RecipeListController recipeListController;
 	private SidebarController sidebarController;
 	private NewRecipeController newRecipeController;
 	private SettingsController settingsController;
+	private PrepListsController prepListsController;
 
 	@FXML
 	private void initialize() {
@@ -321,9 +322,14 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	}
 
 	private void showPrepLists() throws IOException {
-		Parent prepLists = FXMLLoader.load(
-				getClass().getResource("/fxml/prep-lists/PrepLists.fxml")
-				);
+		FXMLLoader loader = new FXMLLoader(
+				getClass().getResource("/fxml/prep-lists/PrepLists.fxml"));
+		Parent prepLists = loader.load();
+		PrepListsController controller = loader.getController();
+		prepListsController = controller;
+		
+		// Init
+		controller.setAppConfig(appConfig);
 
 		appShell.setCenter(prepLists);
 		IconManager.applyThemeToTree(prepLists, appConfig.getTheme(), null);
