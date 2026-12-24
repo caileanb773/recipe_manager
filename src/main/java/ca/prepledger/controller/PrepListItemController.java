@@ -1,0 +1,51 @@
+package ca.prepledger.controller;
+
+import java.util.function.Consumer;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.layout.BorderPane;
+
+public class PrepListItemController {
+	
+	@FXML private BorderPane rootNode;
+	@FXML private CheckBox prepListItemCheckbox;
+	@FXML private Button prepListItemDelete;
+	
+	private boolean isMarkedCompleted = false;
+	private Consumer<PrepListItemController> onDelete;
+	private static final Logger logger = LoggerFactory.getLogger(PrepListItemController.class);
+	
+	
+	@FXML
+	private void initialize() {
+		
+	}
+	
+	@FXML
+	private void onPrepListItemCheckboxAction() {
+		isMarkedCompleted = !isMarkedCompleted;
+	}
+	
+	@FXML
+	private void onPrepListItemDeleteButtonClicked() {
+		if (onDelete != null) {
+			onDelete.accept(this);
+		} else {
+			logger.error("onPrepListItemDeleteButtonClicked(): onDelete consumer is null.");
+		}
+	}
+	
+	public void setOnDelete(Consumer<PrepListItemController> onDelete) {
+		this.onDelete = onDelete;
+	}
+	
+	public BorderPane getRoot() {
+		return rootNode;
+	}
+
+}

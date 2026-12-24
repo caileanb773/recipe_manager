@@ -1,15 +1,16 @@
 package ca.prepledger.controller;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import ca.prepledger.util.PrepLedgerDialog;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.Cursor;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
@@ -27,7 +28,7 @@ public class PrepListSectionController {
 	@FXML private Button expandSectionTasksButton;
 	@FXML private TextField editSectionTextField;
 	
-	private List<CheckBox> tasks;
+	private List<PrepListItemController> tasks;
 	private boolean isExpanded = false;
 	
 
@@ -37,14 +38,20 @@ public class PrepListSectionController {
 	}
 	
 	@FXML
-	private void onAddTaskButtonClicked() {
-		CheckBox newTask = new CheckBox("test");	
+	private void onAddTaskButtonClicked() throws IOException {
+		FXMLLoader loader = new FXMLLoader(
+				getClass().getResource("/fxml/prep-lists/PrepListItem.fxml"));
+		Parent newTask = loader.load();
+		PrepListItemController controller = loader.getController();
+		
+		controller.setOnDelete(this::removePrepListItem);
+		
 		ObservableList<Node> children = tasksVBox.getChildren();
 		children.add(newTask);
-		tasks.add(newTask);
+		tasks.add(controller);
 		
 		// Update label
-		taskCountLabel.setText(tasks.size() + " tasks");
+		updateTaskCount();
 		
 		// Update maximum progress
 	}
@@ -74,7 +81,8 @@ public class PrepListSectionController {
 	}
 	
 	/**
-	 * 
+	 * Fetch the text from the TextField, verify it, and set it as the new title
+	 * for the section.
 	 */
 	@FXML
 	private void onEditSectionTextFieldAction() {
@@ -90,6 +98,10 @@ public class PrepListSectionController {
 		setEditingTitle(false);
 	}
 	
+	/**
+	 * Show either the section's label OR the TextField while the user is entering
+	 * a new section title.
+	 */
 	private void setEditingTitle(boolean editing) {
 		editSectionTextField.setVisible(editing);
 		editSectionTextField.setManaged(editing);
@@ -113,9 +125,29 @@ public class PrepListSectionController {
 		editSectionTextField.setManaged(false);
 	}
 
+	/**
+	 * Either show or hide the list of tasks that this section owns.
+	 */
 	private void toggleChecklistVisible(boolean visible) {
 		tasksScrollPane.setVisible(visible ? true : false);
 		tasksScrollPane.setManaged(visible ? true : false);
+	}
+	
+	/**
+	 * Callback for when a task is deleted; removes it from the list of controllers
+	 * and its FXML from the vertical box.
+	 */
+	private void removePrepListItem(PrepListItemController controller) {
+		tasks.remove(controller);
+		tasksVBox.getChildren().remove(controller.getRoot());
+		updateTaskCount();
+	}
+	
+	/**
+	 * Updates the visible task counter for this section.
+	 */
+	private void updateTaskCount() {
+		taskCountLabel.setText(tasks.size() + " tasks");
 	}
 	
 }
