@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ca.prepledger.model.preplist.PrepListTask;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -16,6 +17,7 @@ public class PrepListItemController {
 	@FXML private CheckBox prepListItemCheckbox;
 	@FXML private Button prepListItemDelete;
 	
+	private PrepListTask task;
 	private Consumer<PrepListItemController> onDelete;
 	private Runnable onTaskCompletionChanged;
 	private static final Logger logger = LoggerFactory.getLogger(PrepListItemController.class);
@@ -48,16 +50,28 @@ public class PrepListItemController {
 	}
 	
 	public void setTaskChangedListener() {
-		prepListItemCheckbox.selectedProperty().addListener(
-				(obs, oldValue, newValue) -> {
-			if (onTaskCompletionChanged != null) {
-				onTaskCompletionChanged.run();
-			}
-		});
+	    prepListItemCheckbox.selectedProperty().addListener(
+	        (obs, oldValue, newValue) -> {
+	            task.setCompleted(newValue);
+
+	            if (onTaskCompletionChanged != null) {
+	                onTaskCompletionChanged.run();
+	            }
+	        });
 	}
 	
 	public boolean isMarkedCompleted() {
-		return prepListItemCheckbox.isSelected();
+	    return task.isCompleted();
+	}
+	
+	public void setTask(PrepListTask task) {
+	    this.task = task;
+
+	    prepListItemCheckbox.setSelected(task.isCompleted());
+	}
+	
+	public PrepListTask getTask() {
+	    return task;
 	}
 
 }

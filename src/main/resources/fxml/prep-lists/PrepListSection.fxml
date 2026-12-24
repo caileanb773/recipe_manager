@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.controlsfx.glyphfont.Glyph?>
 
-<BorderPane prefWidth="800.0" styleClass="background-offset" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ca.prepledger.controller.PrepListSectionController">
+<BorderPane fx:id="rootNode" prefWidth="800.0" styleClass="background-offset" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ca.prepledger.controller.PrepListSectionController">
    <top>
       <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" styleClass="background-offset" BorderPane.alignment="CENTER">
          <children>
@@ -29,7 +29,7 @@
                   </ImageView>
                </graphic>
                <HBox.margin>
-                  <Insets right="10.0" />
+                  <Insets />
                </HBox.margin>
             </Button>
             <Label fx:id="sectionTitle" focusTraversable="false" onMouseClicked="#onSectionTitleClicked" styleClass="header-2" text="Click to edit">

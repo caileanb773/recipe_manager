@@ -4,21 +4,23 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import ca.prepledger.model.preplist.PrepListSection;
+import ca.prepledger.model.preplist.PrepListTask;
 import ca.prepledger.util.PrepLedgerDialog;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 public class PrepListSectionController {
 	
+	@FXML private BorderPane rootNode;
 	@FXML private Label sectionTitle;
 	@FXML private Label taskCountLabel;
 	@FXML private ScrollPane tasksScrollPane;
@@ -27,35 +29,77 @@ public class PrepListSectionController {
 	@FXML private Button addTaskButton;
 	@FXML private Button expandSectionTasksButton;
 	@FXML private TextField editSectionTextField;
-	
-	private List<PrepListItemController> tasks;
+
+	private PrepListSection section;
+	private List<PrepListTask> tasks;
 	private boolean isExpanded = false;
 	
 
 	@FXML
 	private void initialize() {
-		tasks = new ArrayList<>();
+
 	}
 	
 	@FXML
 	private void onAddTaskButtonClicked() throws IOException {
-		FXMLLoader loader = new FXMLLoader(
-				getClass().getResource("/fxml/prep-lists/PrepListItem.fxml"));
-		Parent newTask = loader.load();
-		PrepListItemController controller = loader.getController();
-		
-		controller.setOnDelete(this::removePrepListItem);
-		controller.setOnTaskCompletedChanged(this::updateProgress);
-		controller.setTaskChangedListener();
-		
-		ObservableList<Node> children = tasksVBox.getChildren();
-		children.add(newTask);
-		tasks.add(controller);
-		
-		// Update label
+		addNewGenericTask();
 		updateTaskCountAndProgress();
-		
-		// Update maximum progress
+	}
+	
+	/**
+	 * Creates a new unnamed task and adds it to the VBox and Controller list.
+	 */
+	private void addNewGenericTask() throws IOException {
+	    PrepListTask task = new PrepListTask();
+
+	    FXMLLoader loader = new FXMLLoader(
+	        getClass().getResource("/fxml/prep-lists/PrepListItem.fxml"));
+
+	    Parent newTask = loader.load();
+	    PrepListItemController controller = loader.getController();
+
+	    controller.setTask(task);
+	    controller.setOnDelete(this::removePrepListItem);
+	    controller.setOnTaskCompletedChanged(this::updateProgress);
+	    controller.setTaskChangedListener();
+
+	    tasksVBox.getChildren().add(newTask);
+	    tasks.add(task);
+
+	    updateTaskCountAndProgress();
+	}
+	
+	/**
+	 * Adds a task to the list from a pre-existing 'task' object; used when the
+	 * parent controller is loading data that already exists in this session.
+	 */
+	private void addTask(PrepListTask task) throws IOException {
+	    FXMLLoader loader = new FXMLLoader(
+	        getClass().getResource("/fxml/prep-lists/PrepListItem.fxml"));
+
+	    Parent newTask = loader.load();
+	    PrepListItemController controller = loader.getController();
+
+	    controller.setTask(task);
+	    controller.setOnDelete(this::removePrepListItem);
+	    controller.setOnTaskCompletedChanged(this::updateProgress);
+	    controller.setTaskChangedListener();
+
+	    tasksVBox.getChildren().add(newTask);
+	}
+	
+	/**
+	 * Adds all of the FXML elements to the task list VBox as they exist in the
+	 * in-memory list of controllers.
+	 */
+	public void populateTasksFromModels() throws IOException {
+	    tasksVBox.getChildren().clear();
+
+	    for (PrepListTask task : tasks) {
+	        addTask(task);
+	    }
+
+	    updateTaskCountAndProgress();
 	}
 	
 	/**
@@ -96,6 +140,7 @@ public class PrepListSectionController {
 		}
 		
 		sectionTitle.setText(newTitle);
+		section.setName(newTitle);
 		
 		setEditingTitle(false);
 	}
@@ -140,9 +185,9 @@ public class PrepListSectionController {
 	 * and its FXML from the vertical box.
 	 */
 	private void removePrepListItem(PrepListItemController controller) {
-		tasks.remove(controller);
-		tasksVBox.getChildren().remove(controller.getRoot());
-		updateTaskCountAndProgress();
+	    tasks.remove(controller.getTask());
+	    tasksVBox.getChildren().remove(controller.getRoot());
+	    updateTaskCountAndProgress();
 	}
 	
 	/**
@@ -160,12 +205,28 @@ public class PrepListSectionController {
 	 */
 	private void updateProgress() {
 		long completedTasks = tasks.stream()
-				.filter(PrepListItemController::isMarkedCompleted)
-				.count();
+			    .filter(PrepListTask::isCompleted)
+			    .count();
 		
 		int totalTasks = tasks.size();		
 		double progress = totalTasks == 0 ? 0.0 : (double) completedTasks / totalTasks;		
 		tasksCompletionBar.setProgress(progress);
+	}
+	
+	/**
+	 * Setter for the PrepListSection object that this controller manages/represents.
+	 */
+	public void setSection(PrepListSection section) {
+	    this.section = section;
+	    this.tasks = section.getTasks();
+	    sectionTitle.setText(section.getName());
+	}
+	
+	/**
+	 * Getter for the root BorderPane node.
+	 */
+	public BorderPane getRoot() {
+		return rootNode;
 	}
 	
 }

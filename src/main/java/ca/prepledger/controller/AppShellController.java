@@ -40,22 +40,26 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	@FXML private BorderPane appShell;
 
 	private ContextArea currentContextArea;
-	private Parent recipeList;
 	private AppConfig appConfig;
+	private UserSession currentSession;
+	private ConnectionManager connectionManager;
+	private RecipeService recipeService;
+	private SessionHandler sessionHandler;
 	private boolean isRecipeListCached;
 	private boolean shouldRefreshRecipes;
-	private UserSession currentSession;
-	private SessionHandler sessionHandler;
-	private ConnectionManager connectionManager;
 	private static final Logger logger = LoggerFactory.getLogger(AppShellController.class);
-	private RecipeService recipeService;
+
+	// managed views
+	private Parent recipeList;
+	private Parent prepListsView;
 
 	// managed controllers
 	private RecipeListController recipeListController;
 	private SidebarController sidebarController;
 	private NewRecipeController newRecipeController;
 	private SettingsController settingsController;
-
+	private PrepListsController prepListsController;
+	
 	
 	@FXML
 	private void initialize() {
@@ -322,16 +326,20 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	}
 
 	private void showPrepLists() throws IOException {
-		FXMLLoader loader = new FXMLLoader(
-				getClass().getResource("/fxml/prep-lists/PrepLists.fxml"));
-		Parent prepLists = loader.load();
-		PrepListsController controller = loader.getController();
-		
-		// Init
-		controller.setAppConfig(appConfig);
+	    if (prepListsController == null) {
+	        FXMLLoader loader = new FXMLLoader(
+	            getClass().getResource("/fxml/prep-lists/PrepLists.fxml"));
 
-		appShell.setCenter(prepLists);
-		IconManager.applyThemeToTree(prepLists, appConfig.getTheme(), null);
+	        prepListsView = loader.load();
+	        prepListsController = loader.getController();
+
+	        prepListsController.setAppConfig(appConfig);
+	    }
+
+	    prepListsController.populateSectionsFromModels();
+
+	    appShell.setCenter(prepListsView);
+	    IconManager.applyThemeToTree(prepListsView, appConfig.getTheme(), null);
 	}
 
 	private void showAddRecipe() throws IOException {

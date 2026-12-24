@@ -12,6 +12,10 @@ public class PrepListTask {
 	private boolean isCompleted;
 	
 	
+	public PrepListTask() {
+		isCompleted = false;
+	}
+	
 	public String getName() {
 		return name;
 	}
