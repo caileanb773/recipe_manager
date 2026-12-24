@@ -55,8 +55,8 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 	private SidebarController sidebarController;
 	private NewRecipeController newRecipeController;
 	private SettingsController settingsController;
-	private PrepListsController prepListsController;
 
+	
 	@FXML
 	private void initialize() {
 		isRecipeListCached = false;
@@ -326,7 +326,6 @@ public class AppShellController implements NavigationHandler, Configurable, Reci
 				getClass().getResource("/fxml/prep-lists/PrepLists.fxml"));
 		Parent prepLists = loader.load();
 		PrepListsController controller = loader.getController();
-		prepListsController = controller;
 		
 		// Init
 		controller.setAppConfig(appConfig);

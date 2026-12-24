@@ -3,25 +3,29 @@ package ca.prepledger.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import ca.prepledger.util.PrepLedgerDialog;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 public class PrepListSectionController {
 	
 	@FXML private Label sectionTitle;
 	@FXML private Label taskCountLabel;
-	@FXML private VBox tasksVBox;
 	@FXML private ScrollPane tasksScrollPane;
+	@FXML private VBox tasksVBox;
 	@FXML private ProgressBar tasksCompletionBar;
 	@FXML private Button addTaskButton;
 	@FXML private Button expandSectionTasksButton;
+	@FXML private TextField editSectionTextField;
 	
 	private List<CheckBox> tasks;
 	private boolean isExpanded = false;
@@ -39,6 +43,9 @@ public class PrepListSectionController {
 		children.add(newTask);
 		tasks.add(newTask);
 		
+		// Update label
+		taskCountLabel.setText(tasks.size() + " tasks");
+		
 		// Update maximum progress
 	}
 	
@@ -47,16 +54,68 @@ public class PrepListSectionController {
 	 * controls the rotation of the button).
 	 */
 	@FXML
-	private void onExpandSectionTasksButtonClicked() {
+	private void onExpandSectionTasksButtonClicked() {		
 		isExpanded = !isExpanded;
 		expandSectionTasksButton.setRotate(isExpanded ? 90.0 : -90.0);
-//		tasksVBox.setVisible(isExpanded ? true : false);
-//		tasksVBox.setManaged(isExpanded ? true : false);
-		tasksScrollPane.setVisible(isExpanded ? true : false);
-		tasksScrollPane.setManaged(isExpanded ? true : false);
+		toggleChecklistVisible(isExpanded);
+	}
+	
+	/**
+	 * Clicking the label allows the user to edit the title of the section. It
+	 * hides the section title label and shows the text field, populated with
+	 * whatever text existed in the label previously.
+	 */
+	@FXML
+	private void onSectionTitleClicked() {
+		setEditingTitle(true);
+		editSectionTextField.setText(sectionTitle.getText());	
+		editSectionTextField.requestFocus();
+		editSectionTextField.selectAll();
+	}
+	
+	/**
+	 * 
+	 */
+	@FXML
+	private void onEditSectionTextFieldAction() {
+		String newTitle = editSectionTextField.getText().trim();
 		
-		System.out.println("Is visible: " + tasksScrollPane.isVisible());
-		System.out.println("Is managed: " + tasksScrollPane.isManaged());
+		if (newTitle.isBlank()) {
+			PrepLedgerDialog.showGenericInfo("Section names cannot be blank.");
+			return;
+		}
+		
+		sectionTitle.setText(newTitle);
+		
+		setEditingTitle(false);
+	}
+	
+	private void setEditingTitle(boolean editing) {
+		editSectionTextField.setVisible(editing);
+		editSectionTextField.setManaged(editing);
+		sectionTitle.setVisible(!editing);
+		sectionTitle.setManaged(!editing);
+	}
+	
+	/**
+	 * Set PrepListSections to be collapsed (hidden) by default.
+	 */
+	public void setInitiallyCollapsed() {
+		toggleChecklistVisible(isExpanded);
+	}
+	
+	/**
+	 * The text field that allows the user to edit the section name should be
+	 * hidden by default.
+	 */
+	public void setTextFieldInitiallyHidden() {
+		editSectionTextField.setVisible(false);
+		editSectionTextField.setManaged(false);
 	}
 
+	private void toggleChecklistVisible(boolean visible) {
+		tasksScrollPane.setVisible(visible ? true : false);
+		tasksScrollPane.setManaged(visible ? true : false);
+	}
+	
 }

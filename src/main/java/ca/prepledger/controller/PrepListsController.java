@@ -35,6 +35,9 @@ public class PrepListsController {
 		Parent newSection = loader.load();
 		PrepListSectionController controller = loader.getController();
 		
+		controller.setInitiallyCollapsed();
+		controller.setTextFieldInitiallyHidden();
+		
 		sectionControllers.add(controller);
 		
 		ObservableList<Node> children = prepListsVBox.getChildren();
@@ -45,6 +48,10 @@ public class PrepListsController {
 	
 	public void setAppConfig(AppConfig appConfig) {
 		this.appConfig = appConfig;
+	}
+	
+	public void test() {
+		System.out.println("Total controllers: " + sectionControllers.size());
 	}
 	
 }
