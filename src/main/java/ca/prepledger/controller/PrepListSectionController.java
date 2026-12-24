@@ -45,13 +45,15 @@ public class PrepListSectionController {
 		PrepListItemController controller = loader.getController();
 		
 		controller.setOnDelete(this::removePrepListItem);
+		controller.setOnTaskCompletedChanged(this::updateProgress);
+		controller.setTaskChangedListener();
 		
 		ObservableList<Node> children = tasksVBox.getChildren();
 		children.add(newTask);
 		tasks.add(controller);
 		
 		// Update label
-		updateTaskCount();
+		updateTaskCountAndProgress();
 		
 		// Update maximum progress
 	}
@@ -140,14 +142,30 @@ public class PrepListSectionController {
 	private void removePrepListItem(PrepListItemController controller) {
 		tasks.remove(controller);
 		tasksVBox.getChildren().remove(controller.getRoot());
-		updateTaskCount();
+		updateTaskCountAndProgress();
 	}
 	
 	/**
-	 * Updates the visible task counter for this section.
+	 * Updates the visible task counter for this section & updates the progress
+	 * bar, as that may have changed the overall completion progress of the task
+	 * list.
 	 */
-	private void updateTaskCount() {
+	private void updateTaskCountAndProgress() {
 		taskCountLabel.setText(tasks.size() + " tasks");
+		updateProgress();
+	}
+	
+	/**
+	 * Updates the progress bar with the updated completion status.
+	 */
+	private void updateProgress() {
+		long completedTasks = tasks.stream()
+				.filter(PrepListItemController::isMarkedCompleted)
+				.count();
+		
+		int totalTasks = tasks.size();		
+		double progress = totalTasks == 0 ? 0.0 : (double) completedTasks / totalTasks;		
+		tasksCompletionBar.setProgress(progress);
 	}
 	
 }

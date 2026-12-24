@@ -16,8 +16,8 @@ public class PrepListItemController {
 	@FXML private CheckBox prepListItemCheckbox;
 	@FXML private Button prepListItemDelete;
 	
-	private boolean isMarkedCompleted = false;
 	private Consumer<PrepListItemController> onDelete;
+	private Runnable onTaskCompletionChanged;
 	private static final Logger logger = LoggerFactory.getLogger(PrepListItemController.class);
 	
 	
@@ -25,12 +25,7 @@ public class PrepListItemController {
 	private void initialize() {
 		
 	}
-	
-	@FXML
-	private void onPrepListItemCheckboxAction() {
-		isMarkedCompleted = !isMarkedCompleted;
-	}
-	
+		
 	@FXML
 	private void onPrepListItemDeleteButtonClicked() {
 		if (onDelete != null) {
@@ -46,6 +41,23 @@ public class PrepListItemController {
 	
 	public BorderPane getRoot() {
 		return rootNode;
+	}
+	
+	public void setOnTaskCompletedChanged(Runnable onTaskCompletionChanged) {
+		this.onTaskCompletionChanged = onTaskCompletionChanged;
+	}
+	
+	public void setTaskChangedListener() {
+		prepListItemCheckbox.selectedProperty().addListener(
+				(obs, oldValue, newValue) -> {
+			if (onTaskCompletionChanged != null) {
+				onTaskCompletionChanged.run();
+			}
+		});
+	}
+	
+	public boolean isMarkedCompleted() {
+		return prepListItemCheckbox.isSelected();
 	}
 
 }

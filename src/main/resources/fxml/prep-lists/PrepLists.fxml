@@ -43,10 +43,10 @@
    <center>
       <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" BorderPane.alignment="CENTER">
          <BorderPane.margin>
-            <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+            <Insets bottom="15.0" left="15.0" right="15.0" />
          </BorderPane.margin>
          <content>
-            <VBox fx:id="prepListsVBox" alignment="CENTER_LEFT" spacing="20.0">
+            <VBox fx:id="prepListsVBox" alignment="TOP_CENTER">
                <styleClass>
                   <String fx:value="background-offset" />
                   <String fx:value="content-border" />

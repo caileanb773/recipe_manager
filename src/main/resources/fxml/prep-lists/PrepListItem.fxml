@@ -15,7 +15,7 @@
    <center>
       <HBox alignment="CENTER_LEFT" BorderPane.alignment="CENTER_LEFT">
          <children>
-            <CheckBox fx:id="prepListItemCheckbox" mnemonicParsing="false" onAction="#onPrepListItemCheckboxAction" text="CheckBox" />
+            <CheckBox fx:id="prepListItemCheckbox" mnemonicParsing="false" text="CheckBox" />
             <Region HBox.hgrow="ALWAYS" />
             <Button fx:id="prepListItemDelete" mnemonicParsing="false" onAction="#onPrepListItemDeleteButtonClicked" styleClass="icon-only-button">
                <graphic>
