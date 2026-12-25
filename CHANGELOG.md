@@ -5,6 +5,11 @@
 #### Features
 
 - implemented very rough offline mode (for tech showcase demo)
+- implemented basic functionality for "Prep Lists" screen
+	- Prep Lists screen is broken up into creatable 'sections'
+	- Each Section has 0 or more prep tasks
+	- Tasks can be complete or incomplete, and count towards a fillable progress bar
+	- Currently, Prep Lists are not persisted between sessions either locally or online
 - added handling for CRUD functions while in offline mode
 - added confirmation dialog while navigating away from recipe w/ unsaved changes
 - added confirmation dialog when navigating away from settings page while unsaved settings exist
