@@ -46,7 +46,7 @@
             <Insets bottom="15.0" left="15.0" right="15.0" />
          </BorderPane.margin>
          <content>
-            <VBox fx:id="prepListsVBox" alignment="TOP_CENTER">
+            <VBox fx:id="prepListsVBox" alignment="TOP_CENTER" spacing="10.0">
                <styleClass>
                   <String fx:value="background-offset" />
                   <String fx:value="content-border" />

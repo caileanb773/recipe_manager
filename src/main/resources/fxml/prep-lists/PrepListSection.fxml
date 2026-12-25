@@ -18,7 +18,7 @@
 
 <BorderPane fx:id="rootNode" prefWidth="800.0" styleClass="background-offset" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ca.prepledger.controller.PrepListSectionController">
    <top>
-      <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" styleClass="background-offset" BorderPane.alignment="CENTER">
+      <HBox alignment="CENTER_LEFT" styleClass="background-offset" BorderPane.alignment="CENTER">
          <children>
             <Button fx:id="expandSectionTasksButton" mnemonicParsing="false" onAction="#onExpandSectionTasksButtonClicked" rotate="-90.0" styleClass="icon-only-button">
                <graphic>
@@ -78,6 +78,9 @@
          <content>
             <VBox fx:id="tasksVBox" styleClass="background" />
          </content>
+         <BorderPane.margin>
+            <Insets left="10.0" right="10.0" />
+         </BorderPane.margin>
       </ScrollPane>
    </center>
    <stylesheets>
@@ -89,4 +92,7 @@
       <URL value="@../../css/theme.css" />
       <URL value="@../../css/components/forms.css" />
    </stylesheets>
+   <padding>
+      <Insets bottom="5.0" top="5.0" />
+   </padding>
 </BorderPane>
